@@ -8,7 +8,7 @@ import { SITE } from "@/lib/constants";
 export const metadata: Metadata = {
   title: "Contact",
   description:
-    "Get in touch with Crestline & Associates for a consultation on your real estate needs.",
+    "Get in touch with Raza Khan — Licensed Texas Real Estate Broker serving the Dallas-Fort Worth metroplex.",
 };
 
 export default function ContactPage() {
@@ -21,7 +21,7 @@ export default function ContactPage() {
           <div className="grid gap-12 lg:grid-cols-5">
             <ScrollReveal animation="slide-left" className="lg:col-span-3">
               <h2 className="mb-8 font-cormorant text-2xl text-oxford">
-                Send Us a Message
+                Send Raza a Message
               </h2>
               <ContactForm />
             </ScrollReveal>

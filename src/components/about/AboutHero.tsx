@@ -50,19 +50,19 @@ export function AboutHero() {
     <section ref={sectionRef} className="bg-oxford pb-28 pt-44 sm:pb-36 sm:pt-52">
       <Container>
         <p ref={eyebrowRef} className="mb-4 font-bebas text-sm uppercase tracking-[0.2em] text-mercury">
-          About Us
+          Meet Raza Khan
         </p>
         <h1 ref={headlineRef} className="max-w-3xl text-4xl leading-tight text-platinum sm:text-5xl md:text-6xl lg:text-7xl" style={{ viewTransitionName: "page-title" }}>
-          <span className="font-cormorant">Built on </span>
-          <span className="font-bebas">EXPERTISE.</span>
+          <span className="font-cormorant">Broker. Advisor. </span>
+          <span className="font-bebas">EXPERT.</span>
           <br />
-          <span className="font-cormorant">Driven by </span>
-          <span className="font-playfair italic">Results.</span>
+          <span className="font-cormorant">$50M+ </span>
+          <span className="font-playfair italic">Closed.</span>
         </h1>
         <p ref={descRef} className="mt-6 max-w-xl font-body text-lg leading-relaxed text-mercury">
-          Crestline &amp; Associates was founded with a simple conviction: real
-          estate advisory should be transparent, analytical, and entirely
-          aligned with our clients&apos; interests.
+          Licensed Texas Real Estate Broker with nine years of experience
+          across residential, commercial, land, and investment transactions
+          in the Dallas-Fort Worth metroplex.
         </p>
       </Container>
     </section>

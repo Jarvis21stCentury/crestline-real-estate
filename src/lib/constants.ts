@@ -1,16 +1,46 @@
 export const SITE = {
-  name: "Crestline & Associates",
-  tagline: "Strategic Real Estate Advisory. Exceptional Outcomes.",
+  name: "Raza Khan | The Khan Group",
+  tagline: "Dallas-Fort Worth Real Estate. Residential. Commercial. Land.",
   description:
-    "Premier commercial and residential real estate advisory serving the Greater Bay Area & Peninsula. Data-driven strategies, unmatched market insight.",
-  market: "Greater Bay Area & Peninsula",
-  phone: "(415) 555-0192",
-  email: "hello@crestlineassociates.com",
-  address: "One Embarcadero Center, Suite 2400, San Francisco, CA 94111",
+    "Licensed Texas Real Estate Broker serving the Dallas-Fort Worth metroplex. Residential, commercial, investment, and land transactions with broker-level judgment on every deal.",
+  market: "Dallas-Fort Worth Metroplex",
+  phone: "214-986-7461",
+  email: "razakhan@jpar.net",
+  address: "5045 Lorimar Dr, Ste 180, Plano, TX 75093",
+  officePhone: "972-836-9295",
+  license: "0705251",
+  brokerage: "JPAR® - Dallas/Fort Worth",
+};
+
+export const AGENT = {
+  firstName: "Raza",
+  lastName: "Khan",
+  fullName: "Raza Khan",
+  title: "The Khan Group | JPAR® Real Estate",
+  license: "0705251",
+  photo: "https://dtzulyujzhqiu.cloudfront.net/jpandassociates386/profiles/1775849663.png",
+  languages: ["English", "Hindi", "Urdu"],
+  social: {
+    facebook: "https://www.facebook.com/razakhanre",
+    instagram: "https://www.instagram.com/razakhanre",
+    linkedin: "https://www.linkedin.com/in/razakhanre/",
+  },
+  bio: {
+    intro:
+      "Raza Khan is a licensed Texas Real Estate Broker and Realtor of The Khan Group at JPAR Real Estate, with nine years of experience serving clients across the Dallas-Fort Worth metroplex. His practice spans land, commercial, investment, and residential transactions, supported by advanced credentials from the CCIM Institute and the Realtors Land Institute, along with Real Estate Negotiation Expert and Certified Pricing Strategy Advisor designations.",
+    whoWeServe:
+      "The Khan Group works with homeowners buying their first or next home, sellers preparing to list, investors building rental and commercial portfolios, business owners searching for the right location, and developers evaluating land for subdivision or commercial use. Whether the assignment is a starter home in Carrollton, a custom build in Prosper, a retail pad site in Frisco, or a transitional land parcel in Celina, every client gets the same broker-level judgment and institutional-grade analysis.",
+    approach:
+      "We bring the analytical rigor of commercial and land practice — financial modeling, pricing strategy, market data, negotiation discipline — to every transaction, regardless of size or price point. Homeowners get a broker who treats their largest personal asset with the same care a developer expects on a multi-million-dollar parcel. Investors and developers get a residential-fluent partner who understands both sides of mixed-use and transitional opportunities.",
+    whereWeWork:
+      "Based in Plano, The Khan Group serves clients throughout Collin, Denton, Dallas, and Tarrant counties, with commercial, land, and investment representation extending into Kaufman, Rockwall, and other North Texas submarkets.",
+  },
 };
 
 export const NAV_LINKS = [
   { label: "Home", href: "/" },
+  { label: "Residential", href: "/residential" },
+  { label: "Commercial", href: "/commercial" },
   { label: "About", href: "/about" },
   { label: "Tools", href: "/tools" },
   { label: "AI Advisor", href: "/chat" },
@@ -18,183 +48,381 @@ export const NAV_LINKS = [
 ];
 
 export const STATS = [
-  { value: "$3.2B+", label: "Transaction Volume Managed" },
-  { value: "200+", label: "Active Client Relationships" },
-  { value: "25+", label: "Years Combined Experience" },
-  { value: "97%", label: "Client Retention Rate" },
+  { value: "$50M+", label: "Closed in North Texas" },
+  { value: "9+", label: "Years of Experience" },
+  { value: "2x", label: "Circle of Excellence" },
+  { value: "18+", label: "Five-Star Reviews" },
 ];
 
 export const SERVICES = [
   {
-    title: "Acquisitions & Dispositions",
+    title: "Residential Sales & Buying",
     description:
-      "Strategic sourcing, underwriting, and execution for commercial and residential acquisitions. We identify off-market opportunities and negotiate with precision.",
-    image: "/images/city-aerial.jpg",
+      "Full-service buyer and seller representation across DFW. Broker-level pricing, negotiation, and market analysis at every price point.",
+    image: "/images/residential.jpg",
   },
   {
-    title: "Commercial Leasing",
+    title: "Commercial Real Estate",
     description:
-      "Full-service tenant and landlord representation for office, retail, and industrial spaces. Market analysis, lease negotiation, and portfolio optimization.",
+      "Retail, office, and industrial acquisitions backed by CCIM Institute credentials and deep North Texas market knowledge.",
+  },
+  {
+    title: "Land & Development",
+    description:
+      "Transitional land, raw land, and subdivision development. Realtors Land Institute (RLI) credentials for rigorous site analysis.",
+    image: "/images/city-aerial.jpg",
   },
   {
     title: "Investment Advisory",
     description:
-      "Data-driven investment strategies for institutional and private clients. Portfolio construction, risk assessment, and performance benchmarking.",
+      "Cap rate analysis, rental projections, and 1031 exchange coordination for investors and developers building DFW portfolios.",
+  },
+  {
+    title: "Pricing Strategy & Valuation",
+    description:
+      "PSA-certified pricing using real comparable sales data. Competitive positioning and market timing on every listing.",
     image: "/images/office-interior.jpg",
   },
   {
-    title: "Property Management",
+    title: "Negotiation & Closing",
     description:
-      "Comprehensive asset management services that protect and enhance property value. Tenant relations, capital planning, and operational efficiency.",
-  },
-  {
-    title: "Market Research & Valuation",
-    description:
-      "Deep market intelligence and valuation analysis. Comparable sales, rent studies, and development feasibility reports.",
-    image: "/images/architecture.jpg",
-  },
-  {
-    title: "Residential Services",
-    description:
-      "Premium residential advisory for discerning buyers and sellers. From luxury estates to investment properties, we deliver white-glove service.",
+      "RENE-designated negotiator. Structured discipline from first offer to final close — protecting your interests at every step.",
   },
 ];
 
 export const WHO_WE_SERVE = [
   {
-    title: "Commercial Clients",
-    description:
-      "From Fortune 500 corporations to emerging enterprises, we navigate the complexities of commercial real estate with institutional-grade analysis and hands-on execution.",
-    points: [
-      "Office, retail, and industrial acquisitions",
-      "Tenant & landlord representation",
-      "Investment portfolio advisory",
-      "1031 exchange consulting",
-    ],
-    image: "/images/commercial.jpg",
-  },
-  {
     title: "Residential Clients",
     description:
-      "Whether you're purchasing your first home or managing a luxury portfolio, we bring the same rigor and market expertise to every residential transaction.",
+      "Broker-level analysis on every home — whether you're buying your first, selling to move up, or building a rental portfolio.",
     points: [
-      "Luxury home buying & selling",
-      "Multi-family investment properties",
-      "Relocation services",
-      "Market timing & strategy",
+      "First-time and move-up home buyers",
+      "Sellers with PSA-backed pricing strategy",
+      "Single-family rental investors",
+      "DFW relocation clients",
     ],
     image: "/images/residential.jpg",
+  },
+  {
+    title: "Commercial & Land Clients",
+    description:
+      "CCIM and RLI credentials behind every retail, office, land, and investment deal — regardless of size.",
+    points: [
+      "Retail, office, and industrial acquisitions",
+      "Land packaging and subdivision development",
+      "Commercial lease and investment properties",
+      "1031 exchange and portfolio repositioning",
+    ],
+    image: "/images/commercial.jpg",
   },
 ];
 
 export const TESTIMONIALS = [
   {
     quote:
-      "Crestline managed our 40,000 sq ft office acquisition from site selection to close. Their market analysis identified opportunities we would have never found on our own. Exceptional work.",
-    name: "Rebecca Thornton",
-    title: "VP of Operations, Meridian Technologies",
+      "Raza was a great buyer's agent on my first residential investment property. He set up alerts with much more relevant results than other agents. Most importantly, Raza was able to negotiate a financially favorable transaction with a mix of purchase price discount and repair credit.",
+    name: "Matt N.",
+    title: "Residential Investor, DFW",
   },
   {
     quote:
-      "We've worked with several advisory firms over the years. Crestline's attention to detail and transparent approach set them apart. They genuinely prioritize our interests above everything else.",
-    name: "James Whitfield",
-    title: "Managing Partner, Whitfield Capital Group",
+      "Raza helped us sell our home the day we listed at very close to asking price. He is hardworking, knowledgeable and above all acts with great sense of urgency. We had an amazing experience with Raza and recommend him highly.",
+    name: "Suhail",
+    title: "Home Seller, DFW",
   },
   {
     quote:
-      "David and the residential team made what could have been a stressful process feel seamless. Their knowledge of Peninsula neighborhoods is unmatched. We found exactly what we were looking for.",
-    name: "Priya Anand",
-    title: "Homeowner, Palo Alto",
+      "We were first timers having little to no clue on how to buy a home. Glad we came across him — he stood with us every step and was patient enough to explain things no matter how silly they seemed. He took charge and proved he would act in our best interest. Closed May 3 — amazing experience.",
+    name: "Aslam",
+    title: "First-Time Home Buyer",
+  },
+  {
+    quote:
+      "Raza was awesome! Very professional and knowledgeable! He worked with our busy schedules, often showing us homes in the evenings and on weekends. His expertise shined when he helped us put together an offer that was accepted a few hours later. 100% recommend!",
+    name: "Anna",
+    title: "Home Buyer, DFW",
+  },
+  {
+    quote:
+      "Raza knows the real estate business. He is professional, well mannered, keeps you up to date and available anytime you have questions or concerns. He sold our house very quickly and negotiated on our new home. Amazing customer service!",
+    name: "Hannah R.",
+    title: "Buyer & Seller, DFW",
+  },
+  {
+    quote:
+      "Probably the best realtor I've yet worked with. Raza made searching a home for me and my family 10x easier. Provided everything we needed and helped us through the process. I'm happy to say that because of him, I was able to purchase two homes.",
+    name: "Rafile",
+    title: "Multi-Home Buyer, DFW",
+  },
+  {
+    quote:
+      "Raza was very professional and dedicated. He showed us many houses and was always available for our queries. He helped us save a lot of money with his negotiation skills when buying our house.",
+    name: "Umair",
+    title: "Home Buyer, DFW",
+  },
+  {
+    quote:
+      "Mr. Khan was very friendly, polite, and professional. He cares about his clients and works hard for them. Whether you are buying or selling a home, Mr. Khan needs to be your realtor!",
+    name: "David C.",
+    title: "Client, DFW",
+  },
+  {
+    quote:
+      "Raza Khan is an energetic and professional realtor whose immediate goal is not just to sell you real estate — he loves to educate his buyers about the property's current and future value, estimated mortgage, and other vital components that help you make that big decision.",
+    name: "Shaw",
+    title: "Home Buyer, DFW",
   },
 ];
 
 export const FAQ_ITEMS = [
   {
-    question: "What types of properties does Crestline specialize in?",
+    question: "What types of real estate does Raza specialize in?",
     answer:
-      "We specialize primarily in commercial real estate — including office, retail, industrial, and multi-family properties — across the Greater Bay Area and Peninsula. We also offer premium residential advisory services for clients seeking luxury homes and investment properties.",
+      "Residential sales and buying, commercial real estate, land and subdivision development, and investment properties — all backed by CCIM Institute and Realtors Land Institute credentials.",
   },
   {
-    question: "How is Crestline different from a traditional brokerage?",
+    question: "What areas does The Khan Group serve?",
     answer:
-      "We operate as an advisory firm, not a transactional brokerage. This means we align our interests with yours through transparent fee structures, data-driven analysis, and long-term relationship management rather than commission-driven transactions.",
+      "Based in Plano, Raza covers all of DFW — Collin, Denton, Dallas, and Tarrant counties. Commercial and land representation extends into Kaufman, Rockwall, and surrounding submarkets.",
   },
   {
-    question: "What markets do you serve?",
+    question: "How is a licensed broker different from a typical agent?",
     answer:
-      "Our primary market is the Greater Bay Area and Peninsula, including San Francisco, Silicon Valley, the East Bay, and surrounding communities. We also support clients with multi-market strategies through our network of trusted regional partners.",
+      "As a Texas Real Estate Broker (License #0705251), Raza operates at the highest licensure level in Texas — with deeper accountability, financial modeling capability, and institutional analytical frameworks applied to every deal.",
   },
   {
-    question: "Do you work with individual buyers and sellers?",
+    question: "What credentials does Raza hold?",
     answer:
-      "Absolutely. While our commercial practice serves institutional and corporate clients, our residential division provides white-glove advisory services for individual buyers and sellers at every price point.",
+      "CCIM Institute, Realtors Land Institute (RLI), Real Estate Negotiation Expert (RENE), and Certified Pricing Strategy Advisor (PSA). JPAR Agent of the Year finalist 2023 — top 3 of 3,700+ agents. Circle of Excellence 2021 & 2022.",
   },
   {
-    question: "What does the advisory process look like?",
+    question: "Does Raza help with both buying and selling?",
     answer:
-      "We begin with a discovery session to understand your goals, timeline, and constraints. From there, we develop a tailored strategy — whether that's a market search, valuation analysis, or portfolio review — and execute with full transparency at every stage.",
+      "Yes. PSA-certified pricing for sellers, RENE-backed negotiation for buyers. Full-service representation from first showing to final close.",
   },
   {
-    question: "How are your fees structured?",
+    question: "How do I get started?",
     answer:
-      "Our fees vary by engagement type. Commercial advisory services are typically structured as a flat fee or success-based fee aligned with transaction milestones. Residential services follow a competitive commission model. We provide full fee transparency before any engagement begins.",
+      "Call or text 214-986-7461, email razakhan@jpar.net, or use the contact form. Raza responds the same day.",
   },
 ];
 
 export const TEAM = [
   {
-    name: "Marcus Crestline",
-    title: "Principal & Founder",
-    bio: "With over 20 years in Bay Area commercial real estate, Marcus founded Crestline & Associates to deliver advisory services that prioritize client outcomes over transaction volume. He has overseen $2B+ in transaction activity and holds an MBA from Stanford GSB.",
-    credentials: ["MBA, Stanford GSB", "CCIM Designation", "Licensed Broker, CA DRE"],
-  },
-  {
-    name: "Elena Vasquez",
-    title: "Director of Commercial Services",
-    bio: "Elena brings 15 years of institutional real estate experience, having previously led West Coast acquisitions for a national REIT. She specializes in office and mixed-use assets across the Bay Area and Peninsula markets.",
-    credentials: ["MS Real Estate, MIT", "SIOR Member", "LEED AP Certified"],
-  },
-  {
-    name: "David Park",
-    title: "Director of Residential Services",
-    bio: "David has built a reputation for exceptional client service in Peninsula luxury real estate. Over the past decade, he has facilitated 300+ residential transactions totaling more than $800M in sales volume.",
+    name: "Raza Khan",
+    title: "Licensed Broker | The Khan Group",
+    bio: "Nine years of experience across residential, commercial, land, and investment transactions in the Dallas-Fort Worth metroplex. Over $50M closed in North Texas. JPAR Agent of the Year finalist 2023. Circle of Excellence 2021 & 2022. Languages: English, Hindi, Urdu.",
     credentials: [
-      "Top 1% Bay Area Agents",
-      "Certified Luxury Home Specialist",
-      "Licensed Broker, CA DRE",
+      "Licensed Texas Real Estate Broker, #0705251",
+      "CCIM Institute — Advanced Credentials",
+      "Realtors Land Institute (RLI)",
+      "RENE — Real Estate Negotiation Expert",
+      "PSA — Certified Pricing Strategy Advisor",
     ],
   },
 ];
 
 export const VALUES = [
   {
-    title: "Integrity First",
+    title: "Broker-Level Judgment",
     description:
-      "We structure every engagement to align our success with yours. No conflicts of interest, no hidden incentives — just transparent, honest advisory.",
+      "Every client receives the analytical rigor of a licensed broker — financial modeling, market data, pricing strategy — regardless of transaction size or type.",
   },
   {
-    title: "Analytical Rigor",
+    title: "Cross-Disciplinary Depth",
     description:
-      "Every recommendation is backed by data. We combine deep market knowledge with quantitative analysis to ensure our clients make informed decisions.",
+      "Commercial and land expertise informs every residential deal. Residential fluency sharpens every commercial opportunity. That combination is rare and valuable.",
   },
   {
-    title: "Client Partnership",
+    title: "Client-First Execution",
     description:
-      "We don't see transactions — we see relationships. Our 97% retention rate reflects a commitment to long-term partnership, not one-time deals.",
+      "18+ five-star reviews reflect one consistent truth: Raza acts in his clients' best interest from first showing to final close, every time.",
   },
   {
-    title: "Market Mastery",
+    title: "North Texas Mastery",
     description:
-      "25+ years of Bay Area expertise means we know every submarket, every cycle, and every nuance. That depth gives our clients a meaningful edge.",
+      "Nine years of boots-on-the-ground experience across Collin, Denton, Dallas, and Tarrant counties. Every submarket. Every cycle. Every nuance.",
   },
 ];
 
 export const PROPERTY_TYPES = [
+  "Residential — Buying",
+  "Residential — Selling",
+  "Commercial Acquisition",
   "Commercial Lease",
-  "Commercial Purchase",
-  "Commercial Sale",
-  "Residential Buy",
-  "Residential Sell",
+  "Land & Development",
   "Investment Property",
   "Other",
+];
+
+export interface Listing {
+  address: string;
+  city: string;
+  state: string;
+  zip: string;
+  price: string;
+  priceRaw: number;
+  beds: number;
+  baths: number;
+  sqft: number;
+  type: string;
+  photo: string;
+  isAgentListing?: boolean;
+  badge?: string;
+  url: string;
+}
+
+export const RESIDENTIAL_LISTINGS: Listing[] = [
+  {
+    address: "1953 Timber Oaks Drive",
+    city: "Garland", state: "TX", zip: "75040",
+    price: "$274,900", priceRaw: 274900,
+    beds: 3, baths: 2, sqft: 1467,
+    type: "Single Family",
+    photo: "https://d36xftgacqn2p.cloudfront.net/listingphotos37/21151351-1.jpg",
+    isAgentListing: true,
+    badge: "My Listing",
+    url: "https://razakhan.jpar.com/property/37-21151351-1953-timber-oaks-drive-garland-TX-75040",
+  },
+  {
+    address: "1604 Bennington Drive",
+    city: "Carrollton", state: "TX", zip: "75007",
+    price: "$449,900", priceRaw: 449900,
+    beds: 3, baths: 2, sqft: 2002,
+    type: "Single Family",
+    photo: "https://d36xftgacqn2p.cloudfront.net/listingphotos37/21241598-1.jpg",
+    isAgentListing: true,
+    badge: "My Listing",
+    url: "https://razakhan.jpar.com/property/37-21241598-1604-bennington-drive-carrollton-TX-75007",
+  },
+  {
+    address: "2933 Alliance Trail",
+    city: "Haslet", state: "TX", zip: "76052",
+    price: "$575,000", priceRaw: 575000,
+    beds: 4, baths: 2, sqft: 2681,
+    type: "Single Family",
+    photo: "https://d36xftgacqn2p.cloudfront.net/listingphotos37/21200815-1.jpg",
+    url: "https://razakhan.jpar.com/property/37-21200815-2933-alliance-trail-haslet-TX-76052",
+  },
+  {
+    address: "4422 Republic Drive",
+    city: "Frisco", state: "TX", zip: "75034",
+    price: "$559,000", priceRaw: 559000,
+    beds: 4, baths: 2, sqft: 2319,
+    type: "Single Family",
+    photo: "https://d36xftgacqn2p.cloudfront.net/listingphotos37/21193389-1.jpg",
+    url: "https://razakhan.jpar.com/property/37-21193389-4422-republic-drive-frisco-TX-75034",
+  },
+  {
+    address: "10521 Sandpiper Lane",
+    city: "Dallas", state: "TX", zip: "75230",
+    price: "$505,000", priceRaw: 505000,
+    beds: 3, baths: 2, sqft: 1859,
+    type: "Single Family",
+    photo: "https://d36xftgacqn2p.cloudfront.net/listingphotos37/21167797-1.jpg",
+    url: "https://razakhan.jpar.com/property/37-21167797-10521-sandpiper-lane-dallas-TX-75230",
+  },
+  {
+    address: "720 Bridget Way",
+    city: "Hurst", state: "TX", zip: "76054",
+    price: "$489,999", priceRaw: 489999,
+    beds: 4, baths: 2, sqft: 2381,
+    type: "Single Family",
+    photo: "https://d36xftgacqn2p.cloudfront.net/listingphotos37/21222904-1.jpg",
+    url: "https://razakhan.jpar.com/property/37-21222904-720-bridget-way-hurst-TX-76054",
+  },
+  {
+    address: "1102 Fort Worth Street",
+    city: "Grand Prairie", state: "TX", zip: "75050",
+    price: "$475,000", priceRaw: 475000,
+    beds: 4, baths: 2, sqft: 2488,
+    type: "Single Family",
+    photo: "https://d36xftgacqn2p.cloudfront.net/listingphotos37/21212013-1.jpg",
+    url: "https://razakhan.jpar.com/property/37-21212013-1102-fort-worth-street-grand-prairie-TX-75050",
+  },
+  {
+    address: "1726 Driskell Street",
+    city: "Dallas", state: "TX", zip: "75215",
+    price: "$400,000", priceRaw: 400000,
+    beds: 5, baths: 3, sqft: 2700,
+    type: "Single Family",
+    photo: "https://d36xftgacqn2p.cloudfront.net/listingphotos37/21187193-1.jpg",
+    url: "https://razakhan.jpar.com/property/37-21187193-1726-driskell-street-dallas-TX-75215",
+  },
+  {
+    address: "10337 Lenten Rose Street",
+    city: "Fort Worth", state: "TX", zip: "76036",
+    price: "$389,900", priceRaw: 389900,
+    beds: 4, baths: 2, sqft: 2213,
+    type: "Single Family",
+    photo: "https://d36xftgacqn2p.cloudfront.net/listingphotos37/21204330-1.jpg",
+    url: "https://razakhan.jpar.com/property/37-21204330-10337-lenten-rose-street-fort-worth-TX-76036",
+  },
+  {
+    address: "7337 Howling Coyote Lane",
+    city: "Fort Worth", state: "TX", zip: "76131",
+    price: "$387,000", priceRaw: 387000,
+    beds: 3, baths: 2, sqft: 2003,
+    type: "Single Family",
+    photo: "https://d36xftgacqn2p.cloudfront.net/listingphotos37/21128367-1.jpg",
+    url: "https://razakhan.jpar.com/property/37-21128367-7337-howling-coyote-lane-fort-worth-TX-76131",
+  },
+  {
+    address: "1821 Montauk Way",
+    city: "DeSoto", state: "TX", zip: "75115",
+    price: "$385,000", priceRaw: 385000,
+    beds: 4, baths: 2, sqft: 2253,
+    type: "Single Family",
+    photo: "https://d36xftgacqn2p.cloudfront.net/listingphotos37/21125305-1.jpg",
+    url: "https://razakhan.jpar.com/property/37-21125305-1821-montauk-way-desoto-TX-75115",
+  },
+  {
+    address: "641 Lemon Drive",
+    city: "Arlington", state: "TX", zip: "76018",
+    price: "$352,000", priceRaw: 352000,
+    beds: 4, baths: 2, sqft: 2284,
+    type: "Single Family",
+    photo: "https://d36xftgacqn2p.cloudfront.net/listingphotos37/21226143-1.jpg",
+    url: "https://razakhan.jpar.com/property/37-21226143-641-lemon-drive-arlington-TX-76018",
+  },
+];
+
+export const COMMERCIAL_LISTINGS: Listing[] = [
+  {
+    address: "9105 C F Hawn Freeway",
+    city: "Dallas", state: "TX", zip: "75217",
+    price: "$1,000,000", priceRaw: 1000000,
+    beds: 0, baths: 0, sqft: 0,
+    type: "Commercial",
+    photo: "https://d36xftgacqn2p.cloudfront.net/listingphotos37/20549869-1.jpg",
+    url: "https://razakhan.jpar.com/property/37-20549869-9105-c-f-hawn-freeway-dallas-TX-75217",
+  },
+  {
+    address: "9212 E Par View Circle",
+    city: "Grand Prairie", state: "TX", zip: "75104",
+    price: "$187,600", priceRaw: 187600,
+    beds: 0, baths: 0, sqft: 0,
+    type: "Land",
+    photo: "https://d36xftgacqn2p.cloudfront.net/listingphotos37/20824681-1.jpg",
+    url: "https://razakhan.jpar.com/property/37-20824681-9212-e-par-view-circle-grand-prairie-TX-75104",
+  },
+  {
+    address: "623 W Main Street",
+    city: "Arlington", state: "TX", zip: "76010",
+    price: "$400/mo", priceRaw: 400,
+    beds: 0, baths: 0, sqft: 0,
+    type: "Commercial Lease",
+    photo: "https://d36xftgacqn2p.cloudfront.net/listingphotos37/20222840-1.jpg",
+    url: "https://razakhan.jpar.com/property/37-20222840-623-w-main-street-arlington-TX-76010",
+  },
+];
+
+export const SERVICE_AREAS = [
+  "Allen", "Anna", "Argyle", "Arlington", "Aubrey", "Bartonville", "Bedford",
+  "Carrollton", "Celina", "Colleyville", "Coppell", "Dallas", "Denton County",
+  "Farmers Branch", "Flower Mound", "Fort Worth", "Frisco", "Grand Prairie",
+  "Highland Park", "Hurst", "Irving", "Justin", "Keller", "Lantana", "Lavon",
+  "Lewisville", "Little Elm", "Lucas", "McKinney", "Melissa", "Murphy",
+  "Northlake", "Plano", "Prosper", "Richardson", "Rockwall", "Rowlett",
+  "Sachse", "Southlake", "Sunnyvale", "Tarrant County", "The Colony",
 ];

@@ -48,15 +48,22 @@ export function ContactHero() {
     <section ref={sectionRef} className="bg-oxford pb-28 pt-44 sm:pb-36 sm:pt-52">
       <Container>
         <p ref={eyebrowRef} className="mb-4 font-bebas text-sm uppercase tracking-[0.2em] text-mercury" style={{ viewTransitionName: "cta-morph" }}>
-          Contact Us
+          Contact Raza
         </p>
         <h1 ref={headlineRef} className="max-w-3xl text-4xl leading-tight text-platinum sm:text-5xl md:text-6xl lg:text-7xl" style={{ viewTransitionName: "page-title" }}>
-          <span className="font-cormorant">Start the </span>
-          <span className="font-playfair italic">Conversation.</span>
+          <span className="font-cormorant">Message </span>
+          <span className="font-playfair italic">Raza.</span>
         </h1>
         <p ref={descRef} className="mt-6 max-w-xl font-body text-lg leading-relaxed text-mercury">
-          Whether you have a specific transaction in mind or want to explore
-          your options, we&apos;re here to help.
+          Ready to buy, sell, or invest? Call or text{" "}
+          <a href="tel:214-986-7461" className="text-white underline underline-offset-2 hover:no-underline">
+            214-986-7461
+          </a>
+          , email{" "}
+          <a href="mailto:razakhan@jpar.net" className="text-white underline underline-offset-2 hover:no-underline">
+            razakhan@jpar.net
+          </a>
+          , or use the form below.
         </p>
       </Container>
     </section>

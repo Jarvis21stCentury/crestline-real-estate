@@ -7,12 +7,12 @@ import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
 const CREDENTIALS = [
-  { label: "CCIM Institute", type: "Affiliation" },
-  { label: "SIOR", type: "Affiliation" },
-  { label: "National Association of Realtors", type: "Membership" },
-  { label: "Urban Land Institute", type: "Membership" },
-  { label: "LEED Accredited Professionals", type: "Certification" },
-  { label: "California DRE Licensed Brokers", type: "License" },
+  { label: "CCIM Institute", type: "Advanced Credentials", detail: "Financial analysis, cost estimating, land packaging" },
+  { label: "Realtors Land Institute (RLI)", type: "Land Specialist", detail: "Site selection, transitional land, subdivision development" },
+  { label: "RENE", type: "Designation", detail: "Real Estate Negotiation Expert" },
+  { label: "PSA", type: "Designation", detail: "Certified Pricing Strategy Advisor" },
+  { label: "JPAR Agent of the Year Finalist", type: "Award — 2023", detail: "Top 3 of 3,700+ agents" },
+  { label: "Texas Real Estate Broker", type: "License #0705251", detail: "Circle of Excellence 2021 & 2022" },
 ];
 
 export function CredentialsSection() {
@@ -53,7 +53,7 @@ export function CredentialsSection() {
               <span className="font-bebas">EXPERTISE</span>
             </>
           }
-          description="Our team holds the industry's most respected designations and maintains active memberships in leading professional organizations."
+          description="Raza Khan holds the industry's most rigorous designations — applied to every transaction, residential or commercial."
           dark
         />
 
@@ -70,6 +70,7 @@ export function CredentialsSection() {
               <p className="mt-2 font-body font-bold text-platinum">
                 {cred.label}
               </p>
+              <p className="mt-1 font-body text-xs text-mercury/50">{cred.detail}</p>
             </div>
           ))}
         </div>

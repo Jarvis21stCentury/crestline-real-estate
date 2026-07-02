@@ -6,7 +6,7 @@ import { useGSAP } from "@gsap/react";
 import { gsap } from "@/lib/gsap-init";
 import { Container } from "@/components/ui/Container";
 import { MagneticElement } from "@/components/ui/MagneticElement";
-import { SITE, NAV_LINKS, SERVICES } from "@/lib/constants";
+import { SITE, NAV_LINKS, SERVICES, AGENT } from "@/lib/constants";
 
 const serviceLinks = SERVICES.slice(0, 4).map((s) => s.title);
 
@@ -78,6 +78,45 @@ export function Footer() {
             <p className="mt-4 font-body text-sm leading-relaxed text-platinum/60">
               {SITE.description}
             </p>
+            {/* Social links */}
+            <div className="mt-5 flex items-center gap-3">
+              <a
+                href={AGENT.social.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-mercury/20 text-platinum/50 transition-all duration-300 hover:border-mercury/60 hover:text-white"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+                </svg>
+              </a>
+              <a
+                href={AGENT.social.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-mercury/20 text-platinum/50 transition-all duration-300 hover:border-mercury/60 hover:text-white"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                  <circle cx="12" cy="12" r="4"/>
+                  <circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"/>
+                </svg>
+              </a>
+              <a
+                href={AGENT.social.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-mercury/20 text-platinum/50 transition-all duration-300 hover:border-mercury/60 hover:text-white"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"/>
+                  <circle cx="4" cy="4" r="2"/>
+                </svg>
+              </a>
+            </div>
           </div>
 
           <div data-footer-col>
@@ -135,14 +174,18 @@ export function Footer() {
                   {SITE.email}
                 </a>
               </li>
+              <li className="pt-1 font-body text-xs text-platinum/30">
+                License #{SITE.license}
+              </li>
             </ul>
           </div>
         </div>
 
         <div ref={borderRef} className="mt-16 origin-center border-t border-mercury/20 pt-8 text-center">
           <p data-footer-copyright className="font-body text-xs text-platinum/40">
-            &copy; {new Date().getFullYear()} {SITE.name}. All rights reserved.
-            This is a demonstration website with placeholder content.
+            &copy; {new Date().getFullYear()} {SITE.name} | {SITE.brokerage}.
+            All rights reserved. Licensed Texas Real Estate Broker #{SITE.license}.
+            Data deemed reliable but not guaranteed.
           </p>
         </div>
       </Container>

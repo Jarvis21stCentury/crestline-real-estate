@@ -108,25 +108,26 @@ export function CTASection() {
           ref={headingRef}
           className="mx-auto max-w-3xl text-4xl text-white sm:text-5xl md:text-6xl"
         >
-          <span className="font-cormorant">Let&apos;s Build Your </span>
-          <span className="font-playfair italic">Strategy </span>
-          <span className="font-bebas">TOGETHER.</span>
+          <span className="font-cormorant">Ready to Buy, Sell, </span>
+          <span className="font-playfair italic">or Invest </span>
+          <span className="font-bebas">IN DFW?</span>
         </h2>
 
         <p
           ref={descRef}
           className="mx-auto mt-6 max-w-xl font-body text-lg leading-relaxed text-mercury"
         >
-          Schedule a discovery session with our team. We&apos;ll discuss your
-          goals, timeline, and how Crestline can deliver exceptional results.
+          Call or text Raza at{" "}
+          <a href="tel:214-986-7461" className="text-white underline underline-offset-2 hover:no-underline">214-986-7461</a>
+          {" "}— or send a message and he&apos;ll get back to you the same day.
         </p>
 
         <div ref={buttonsRef} className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Button variant="cta" href="/contact" transitionType="circle-wipe" viewTransitionName="cta-morph">
-            Schedule Consultation
+            Message Raza
           </Button>
           <Button variant="ghost" href="/chat">
-            Talk to Advisor
+            AI Real Estate Advisor
           </Button>
         </div>
       </Container>

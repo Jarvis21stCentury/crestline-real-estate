@@ -5,7 +5,7 @@ import { useGSAP } from "@gsap/react";
 import { Button } from "@/components/ui/Button";
 import { SITE } from "@/lib/constants";
 import { HeroCanvas } from "@/components/home/HeroCanvas";
-import { gsap, ScrollTrigger, SplitText } from "@/lib/gsap-init";
+import { gsap, ScrollTrigger } from "@/lib/gsap-init";
 
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -13,16 +13,14 @@ export function Hero() {
   const canvasWrapRef = useRef<HTMLDivElement>(null);
   const eyebrowRef = useRef<HTMLParagraphElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
+  const line1Ref = useRef<HTMLSpanElement>(null);
+  const line2Ref = useRef<HTMLSpanElement>(null);
   const subtitleRef = useRef<HTMLParagraphElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
       if (!headlineRef.current || !sectionRef.current) return;
-
-      const split = SplitText.create(headlineRef.current, {
-        type: "chars,words",
-      });
 
       const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
 
@@ -34,15 +32,16 @@ export function Hero() {
         0.2
       );
 
-      // Headline chars — blur-in reveal
+      // Headline spans — blur-in reveal (preserves font classes on each span)
       tl.from(
-        split.chars,
+        [line1Ref.current, line2Ref.current],
         {
           y: 80,
           opacity: 0,
-          filter: "blur(12px)",
-          stagger: 0.025,
-          duration: 1.2,
+          filter: "blur(10px)",
+          stagger: 0.15,
+          duration: 1.0,
+          immediateRender: false,
         },
         0.4
       );
@@ -51,7 +50,7 @@ export function Hero() {
       tl.from(
         subtitleRef.current,
         { opacity: 0, filter: "blur(8px)", y: 30, duration: 1, ease: "power3.out" },
-        "-=0.6"
+        "-=0.4"
       );
 
       // CTA — slide up
@@ -76,8 +75,6 @@ export function Hero() {
             0
           ),
       });
-
-      return () => split.revert();
     },
     { scope: sectionRef }
   );
@@ -121,18 +118,16 @@ export function Hero() {
           {SITE.market}
         </p>
 
-        {/* Headline */}
+        {/* Headline — each span gets its own ref so fonts are never broken by SplitText */}
         <h1
           ref={headlineRef}
           className="text-5xl leading-[0.9] sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl
             text-white tracking-tighter"
           style={{ viewTransitionName: "page-title" }}
         >
-          <span className="font-cormorant">Your Next </span>
-          <span className="font-bebas">DEAL.</span>
+          <span ref={line1Ref} className="font-cormorant">Your Deal.</span>
           <br />
-          <span className="font-cormorant italic">Our </span>
-          <span className="font-bebas">EXPERTISE.</span>
+          <span ref={line2Ref} className="font-bebas">OUR EXPERTISE.</span>
         </h1>
 
         {/* Subtitle */}
@@ -141,14 +136,13 @@ export function Hero() {
           className="mt-8 max-w-lg mx-auto font-body text-base leading-relaxed
             text-platinum/50 md:text-lg"
         >
-          Strategic advisory for commercial and residential real estate.
-          Data-driven. Results-proven.
+          Residential · Commercial · Land across the Dallas-Fort Worth metroplex.
         </p>
 
         {/* CTA */}
         <div ref={ctaRef} className="mt-12">
           <Button variant="cta" href="/contact" transitionType="circle-wipe">
-            Schedule Consultation
+            Message Raza
           </Button>
         </div>
       </div>

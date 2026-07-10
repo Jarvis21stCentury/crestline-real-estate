@@ -107,9 +107,9 @@ export function VideoHero() {
 
     // ── Panel 1 ENTRANCE: plays immediately on mount, NOT scroll-driven ─────
     // Split the headline into individual characters for a cinematic stagger.
-    const h1El  = panel1Ref.current?.querySelector<HTMLElement>("[data-p1-title]");
-    const eyeEl = panel1Ref.current?.querySelector<HTMLElement>("[data-p1-eyebrow]");
-    const subEl = panel1Ref.current?.querySelector<HTMLElement>("[data-p1-subtitle]");
+    const h1El  = panel1Ref.current?.querySelector<HTMLElement>("[data-p1-title]") ?? null;
+    const eyeEl = panel1Ref.current?.querySelector<HTMLElement>("[data-p1-eyebrow]") ?? null;
+    const subEl = panel1Ref.current?.querySelector<HTMLElement>("[data-p1-subtitle]") ?? null;
 
     let p1Chars: Element[] = [];
     if (h1El) {

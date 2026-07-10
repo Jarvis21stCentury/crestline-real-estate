@@ -6,9 +6,9 @@ import { gsap } from "@/lib/gsap-init";
 import { cn } from "@/lib/utils";
 
 const COLOR_MAP: Record<string, string> = {
-  oxford: "#0E1A36",
-  bone: "#F0EFEC",
-  white: "#FFFFFF",
+  oxford: "#0C1E2E",
+  bone:   "#E2EDF5",
+  white:  "#F4F8FC",
 };
 
 interface AnimatedDividerProps {

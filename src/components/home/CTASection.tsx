@@ -41,7 +41,7 @@ export function CTASection() {
       split.words.forEach((word: Element) => {
         gsap.fromTo(
           word,
-          { color: "rgba(200, 204, 209, 0.35)" },
+          { color: "rgba(196, 149, 39, 0.25)" },
           {
             color: "#FFFFFF",
             duration: 0.4,

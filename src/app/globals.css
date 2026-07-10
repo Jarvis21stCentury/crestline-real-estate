@@ -1,12 +1,13 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-oxford: #0E1A36;
-  --color-oxford-light: #162044;
-  --color-mercury: #C8CCD1;
-  --color-platinum: #E5E4E2;
-  --color-bone: #F0EFEC;
-  --color-white: #FFFFFF;
+  --color-oxford: #0C1E2E;
+  --color-oxford-light: #102333;
+  --color-mercury: #93B5CE;
+  --color-platinum: #A8C6DC;
+  --color-bone: #E2EDF5;
+  --color-white: #F4F8FC;
+  --color-gold: #C09840;
 
   --font-cormorant: var(--font-cormorant);
   --font-bebas: var(--font-bebas);
@@ -17,6 +18,18 @@
   --animate-fade-in: fade-in 0.8s ease-out forwards;
   --animate-fade-up: fade-up 1s ease-out forwards;
   --animate-float: float 6s ease-in-out infinite;
+}
+
+/* ── Site-wide fixed palette (dusk/twilight tones from video end) ──────────── *
+ * Used by every page EXCEPT the home hero's scroll-driven color block.          *
+ * The hero overrides --hero-* vars on its own section element only.             */
+:root {
+  --site-bg:       #0C1E2E;     /* deep midnight ocean */
+  --site-bg-light: #102333;     /* warmer midnight navy */
+  --site-text:     #93B5CE;     /* cool blue-gray, improved contrast */
+  --site-text-dim: rgba(147, 181, 206, 0.65);
+  --site-accent:   #C09840;     /* warm sand gold */
+  --site-gold:     #C09840;     /* warm sand gold */
 }
 
 @layer base {
@@ -40,12 +53,12 @@
   .hero-gradient-animate {
     background: linear-gradient(
       135deg,
-      #0E1A36 0%,
-      #1a2d52 20%,
-      #2a3f6b 40%,
-      #1a2d52 60%,
-      #0E1A36 80%,
-      #1a2d52 100%
+      #0C1E2E 0%,
+      #102333 20%,
+      #0F2030 40%,
+      #102333 60%,
+      #0C1E2E 80%,
+      #102333 100%
     );
     background-size: 400% 400%;
     animation: gradientShift 10s ease infinite;

@@ -33,7 +33,7 @@ export default function ContactPage() {
 
               <div className="space-y-8">
                 <div>
-                  <p className="font-bebas text-xs uppercase tracking-[0.2em] text-mercury">
+                  <p className="font-bebas text-xs uppercase tracking-[0.2em] text-oxford/55">
                     Office
                   </p>
                   <p className="mt-2 font-body text-sm leading-relaxed text-oxford/70">
@@ -42,7 +42,7 @@ export default function ContactPage() {
                 </div>
 
                 <div>
-                  <p className="font-bebas text-xs uppercase tracking-[0.2em] text-mercury">
+                  <p className="font-bebas text-xs uppercase tracking-[0.2em] text-oxford/55">
                     Phone
                   </p>
                   <a
@@ -54,7 +54,7 @@ export default function ContactPage() {
                 </div>
 
                 <div>
-                  <p className="font-bebas text-xs uppercase tracking-[0.2em] text-mercury">
+                  <p className="font-bebas text-xs uppercase tracking-[0.2em] text-oxford/55">
                     Email
                   </p>
                   <a
@@ -66,7 +66,7 @@ export default function ContactPage() {
                 </div>
 
                 <div>
-                  <p className="font-bebas text-xs uppercase tracking-[0.2em] text-mercury">
+                  <p className="font-bebas text-xs uppercase tracking-[0.2em] text-oxford/55">
                     Hours
                   </p>
                   <p className="mt-2 font-body text-sm text-oxford/70">

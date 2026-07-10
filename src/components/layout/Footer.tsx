@@ -129,7 +129,7 @@ export function Footer() {
                   <MagneticElement strength={0.15} radius={60}>
                     <Link
                       href={link.href}
-                      className="font-body text-sm text-platinum/60 transition-colors duration-300 hover:text-white"
+                      className="relative font-body text-sm text-platinum/60 transition-colors duration-300 hover:text-white after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-gold after:transition-[width] after:duration-300 hover:after:w-full"
                     >
                       {link.label}
                     </Link>

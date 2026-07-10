@@ -6,6 +6,9 @@ import { gsap } from "@/lib/gsap-init";
 import { Container } from "@/components/ui/Container";
 import { type Listing } from "@/lib/constants";
 import { ListingCard } from "@/components/listings/ListingCard";
+import { AnimatedDivider } from "@/components/ui/AnimatedDivider";
+import { ScrollFadeIn } from "@/components/ui/ScrollFadeIn";
+import { Button } from "@/components/ui/Button";
 
 interface ListingsGridProps {
   listings: Listing[];
@@ -18,12 +21,24 @@ export function ListingsGrid({ listings, emptyNote }: ListingsGridProps) {
   useGSAP(() => {
     if (!gridRef.current) return;
     const cards = gridRef.current.querySelectorAll<HTMLElement>("[data-listing-card]");
+    if (!cards.length) return;
+
+    // Single ScrollTrigger — function-based x/y drives directional column convergence:
+    // left column slides from -60px, center from below 60px, right from +60px
     gsap.from(cards, {
-      y: 40,
+      x: (_i: number, el: HTMLElement) => {
+        const col = Array.from(cards).indexOf(el) % 3;
+        return col === 0 ? -60 : col === 2 ? 60 : 0;
+      },
+      y: (_i: number, el: HTMLElement) => {
+        const col = Array.from(cards).indexOf(el) % 3;
+        return col === 1 ? 60 : 30;
+      },
       opacity: 0,
-      scale: 0.96,
-      stagger: 0.06,
-      duration: 0.6,
+      filter: "blur(8px)",
+      scale: 0.94,
+      stagger: 0.07,
+      duration: 0.9,
       ease: "power3.out",
       immediateRender: false,
       scrollTrigger: {
@@ -37,6 +52,16 @@ export function ListingsGrid({ listings, emptyNote }: ListingsGridProps) {
   return (
     <section className="bg-bone py-24 sm:py-32">
       <Container>
+        {/* Count header + divider */}
+        <div className="mb-10 flex items-center justify-between">
+          <p className="font-bebas text-xs uppercase tracking-[0.2em] text-oxford/40">
+            {listings.length} {listings.length === 1 ? "Property" : "Properties"}
+          </p>
+          <div className="ml-6 flex-1">
+            <AnimatedDivider />
+          </div>
+        </div>
+
         <div
           ref={gridRef}
           className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
@@ -53,31 +78,19 @@ export function ListingsGrid({ listings, emptyNote }: ListingsGridProps) {
         )}
 
         {/* CTA */}
-        <div className="mt-12 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-          <a
+        <ScrollFadeIn className="mt-12 flex flex-col items-center gap-6 sm:flex-row sm:justify-center">
+          <Button
+            variant="secondary"
             href="https://razakhan.jpar.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="group inline-flex items-center gap-2 rounded-full border border-oxford/20 bg-white px-7 py-3
-              font-bebas text-sm uppercase tracking-[0.1em] text-oxford transition-all duration-300
-              hover:border-oxford hover:bg-oxford hover:text-white"
           >
             View All on JPAR
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none"
-              className="transition-transform duration-300 group-hover:translate-x-1">
-              <path d="M2 6h8M6 2l4 4-4 4" stroke="currentColor" strokeWidth="1.5"
-                strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          </a>
-          <a
-            href="/contact"
-            className="inline-flex items-center gap-2 rounded-full bg-oxford px-7 py-3
-              font-bebas text-sm uppercase tracking-[0.1em] text-white transition-all duration-300
-              hover:bg-oxford/80"
-          >
+          </Button>
+          <Button variant="primary" href="/contact">
             Message Raza
-          </a>
-        </div>
+          </Button>
+        </ScrollFadeIn>
       </Container>
     </section>
   );

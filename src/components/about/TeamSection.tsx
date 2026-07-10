@@ -62,7 +62,7 @@ export function TeamSection() {
                 </div>
                 <div className="flex-1">
                   <h3 className="font-cormorant text-2xl text-oxford">{member.name}</h3>
-                  <p className="mt-1 font-bebas text-sm uppercase tracking-[0.15em] text-mercury">
+                  <p className="mt-1 font-bebas text-sm uppercase tracking-[0.15em] text-oxford/60">
                     {member.title}
                   </p>
                   <p className="mt-4 font-body text-sm leading-relaxed text-oxford/60">

@@ -66,7 +66,7 @@ export function ToolSlider({
 
         {/* Custom thumb visual */}
         <div
-          className="pointer-events-none absolute top-1/2 z-10 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-oxford bg-white shadow-[0_0_0_4px_rgba(14,26,54,0.08),0_2px_8px_rgba(14,26,54,0.15)] transition-all duration-200 group-active:scale-110"
+          className="pointer-events-none absolute top-1/2 z-10 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-oxford bg-white shadow-[0_0_0_4px_rgba(12,30,46,0.08),0_2px_8px_rgba(12,30,46,0.15)] transition-all duration-200 group-active:scale-110"
           style={{ left: `${fillPercent}%` }}
         />
 

@@ -16,8 +16,8 @@ interface ScrollTextRevealProps {
 export function ScrollTextReveal({
   children,
   className,
-  color = "rgb(14, 26, 54)",
-  dimColor = "rgba(14, 26, 54, 0.15)",
+  color = "rgb(20, 20, 20)",
+  dimColor = "rgba(20, 20, 20, 0.15)",
   tag: Tag = "p",
 }: ScrollTextRevealProps) {
   const ref = useRef<HTMLElement>(null);

@@ -42,7 +42,7 @@ export function LoanTermSelector({ value, onChange, options = [15, 20, 30] }: Lo
             className={cn(
               "flex-1 rounded-lg border py-2.5 font-bebas text-sm uppercase tracking-[0.1em] transition-all duration-300",
               value === term
-                ? "border-oxford bg-oxford text-white shadow-[0_4px_12px_rgba(14,26,54,0.2)]"
+                ? "border-oxford bg-oxford text-white shadow-[0_4px_12px_rgba(12,30,46,0.2)]"
                 : "border-mercury/40 text-oxford/60 hover:border-oxford/30 hover:bg-oxford/[0.03]"
             )}
           >

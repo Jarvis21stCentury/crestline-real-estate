@@ -64,13 +64,13 @@ export function CredentialsSection() {
               data-cred-card
               className="rounded-2xl border border-mercury/10 bg-oxford-light p-6 transition-all duration-300 hover:border-mercury/30"
             >
-              <p className="font-bebas text-xs uppercase tracking-[0.15em] text-mercury/60">
+              <p className="font-bebas text-xs uppercase tracking-[0.15em] text-platinum/65">
                 {cred.type}
               </p>
               <p className="mt-2 font-body font-bold text-platinum">
                 {cred.label}
               </p>
-              <p className="mt-1 font-body text-xs text-mercury/50">{cred.detail}</p>
+              <p className="mt-1 font-body text-xs text-platinum/65">{cred.detail}</p>
             </div>
           ))}
         </div>

@@ -30,7 +30,7 @@ export function GenerativeScene() {
       uniforms: {
         time: { value: 0 },
         pointLightPos: { value: new THREE.Vector3(0, 0, 5) },
-        color: { value: new THREE.Color("#C8CCD1") },
+        color: { value: new THREE.Color("#E8EEF3") },
       },
       vertexShader: `
         uniform float time;

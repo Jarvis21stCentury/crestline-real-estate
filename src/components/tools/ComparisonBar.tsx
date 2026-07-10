@@ -59,7 +59,7 @@ export function ComparisonBar({ items, className }: ComparisonBarProps) {
                 data-bar
                 className={cn(
                   "flex h-full items-center rounded-lg px-3 transition-all duration-500",
-                  item.isWinner && "shadow-[0_0_20px_rgba(14,26,54,0.12)]"
+                  item.isWinner && "shadow-[0_0_20px_rgba(12,30,46,0.12)]"
                 )}
                 style={{
                   width: `${Math.max(widthPercent, 2)}%`,

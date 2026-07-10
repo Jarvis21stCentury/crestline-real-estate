@@ -16,6 +16,8 @@ interface ButtonProps {
   onClick?: () => void;
   transitionType?: string;
   viewTransitionName?: string;
+  target?: string;
+  rel?: string;
 }
 
 const variantBase: Record<ButtonVariant, string> = {
@@ -34,8 +36,8 @@ const overlayBg: Record<ButtonVariant, string> = {
 
 const rimColor: Record<ButtonVariant, string> = {
   primary: "rgba(255,255,255,0.5)",
-  secondary: "rgba(14,26,54,0.25)",
-  cta: "rgba(14,26,54,0.15)",
+  secondary: "rgba(12,30,46,0.25)",
+  cta: "rgba(12,30,46,0.15)",
   ghost: "transparent",
 };
 
@@ -47,11 +49,11 @@ const hasShader: Record<ButtonVariant, boolean> = {
 };
 
 const shadowIdle =
-  "0px 0px 0px 1px rgba(14,26,54,0.12), 0px 2px 5px rgba(14,26,54,0.08), 0px 9px 9px rgba(14,26,54,0.06)";
+  "0px 0px 0px 1px rgba(12,30,46,0.12), 0px 2px 5px rgba(12,30,46,0.08), 0px 9px 9px rgba(12,30,46,0.06)";
 const shadowHover =
-  "0px 0px 0px 1px rgba(14,26,54,0.18), 0px 4px 4px rgba(14,26,54,0.08), 0px 8px 5px rgba(14,26,54,0.04)";
+  "0px 0px 0px 1px rgba(12,30,46,0.18), 0px 4px 4px rgba(12,30,46,0.08), 0px 8px 5px rgba(12,30,46,0.04)";
 const shadowPressed =
-  "0px 0px 0px 1px rgba(14,26,54,0.25), 0px 1px 2px rgba(14,26,54,0.15)";
+  "0px 0px 0px 1px rgba(12,30,46,0.25), 0px 1px 2px rgba(12,30,46,0.15)";
 
 const smoothEase = "cubic-bezier(0.22, 1, 0.36, 1)";
 const springEase = "cubic-bezier(0.34, 1.56, 0.64, 1)";
@@ -78,6 +80,8 @@ export function Button({
   onClick,
   transitionType,
   viewTransitionName,
+  target,
+  rel,
 }: ButtonProps) {
   const [isPressed, setIsPressed] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
@@ -365,6 +369,8 @@ export function Button({
           className={classes}
           style={{ ...style, viewTransitionName: viewTransitionName || undefined }}
           {...(transitionType ? { transitionTypes: [transitionType] } : {})}
+          {...(target ? { target } : {})}
+          {...(rel ? { rel } : {})}
           {...handlers}
         >
           {innerContent}

@@ -108,7 +108,7 @@ export default function ToolsPage() {
         </div>
         <div className="hero-gradient-animate absolute inset-0 opacity-30" />
         <Container className="relative z-10">
-          <p ref={eyebrowRef} className="mb-4 font-bebas text-sm uppercase tracking-[0.2em] text-mercury">
+          <p ref={eyebrowRef} className="mb-4 font-bebas text-sm uppercase tracking-[0.2em] text-platinum/70">
             Financial Tools
           </p>
           <h1 ref={headlineRef} className="max-w-3xl text-4xl leading-tight text-platinum sm:text-5xl md:text-6xl lg:text-7xl" style={{ viewTransitionName: "page-title" }}>
@@ -116,7 +116,7 @@ export default function ToolsPage() {
             <span className="font-bebas">INFORMED</span>
             <span className="font-cormorant italic"> Decisions</span>
           </h1>
-          <p ref={descRef} className="mt-6 max-w-xl font-body text-lg leading-relaxed text-mercury">
+          <p ref={descRef} className="mt-6 max-w-xl font-body text-lg leading-relaxed text-platinum/80">
             Use our interactive calculators to explore financing scenarios,
             determine affordability, and compare the economics of renting
             versus buying.
@@ -139,7 +139,7 @@ export default function ToolsPage() {
                   className={cn(
                     "relative rounded-full px-5 py-2.5 font-bebas text-sm uppercase tracking-[0.1em] transition-all duration-300",
                     activeTab === tab.id
-                      ? "bg-oxford text-white shadow-[0_4px_12px_rgba(14,26,54,0.2)]"
+                      ? "bg-oxford text-white shadow-[0_4px_12px_rgba(12,30,46,0.2)]"
                       : "text-oxford/60 hover:bg-oxford/5 hover:text-oxford"
                   )}
                 >

@@ -82,8 +82,8 @@ export function RentVsBuyCalculator() {
   );
 
   const comparisonItems = [
-    { label: "Total Renting", value: totalRentCost, color: "#C8CCD1", isWinner: !buyingWins },
-    { label: "Net Buying", value: Math.max(0, netBuyCost), color: "#0E1A36", isWinner: buyingWins },
+    { label: "Total Renting", value: totalRentCost, color: "#8D9EAD", isWinner: !buyingWins },
+    { label: "Net Buying", value: Math.max(0, netBuyCost), color: "#0C1E2E", isWinner: buyingWins },
   ];
 
   return (
@@ -99,7 +99,7 @@ export function RentVsBuyCalculator() {
       </div>
 
       <div className="space-y-6">
-        <div className="rounded-2xl border border-white/60 bg-white/70 p-8 text-center shadow-[0_8px_32px_rgba(14,26,54,0.06),0_2px_8px_rgba(14,26,54,0.04)] backdrop-blur-md transition-shadow duration-300 hover:shadow-[0_12px_40px_rgba(14,26,54,0.10),0_4px_12px_rgba(14,26,54,0.06)]">
+        <div className="rounded-2xl border border-white/60 bg-white/70 p-8 text-center shadow-[0_8px_32px_rgba(12,30,46,0.06),0_2px_8px_rgba(12,30,46,0.04)] backdrop-blur-md transition-shadow duration-300 hover:shadow-[0_12px_40px_rgba(12,30,46,0.10),0_4px_12px_rgba(12,30,46,0.06)]">
           <p className="font-bebas text-xs uppercase tracking-[0.15em] text-mercury">
             Over {yearsToCompare} Years
           </p>
@@ -116,7 +116,7 @@ export function RentVsBuyCalculator() {
         <ComparisonBar items={comparisonItems} />
 
         <div className="grid grid-cols-2 gap-4">
-          <div className="rounded-2xl border border-white/60 bg-white/70 p-6 shadow-[0_4px_16px_rgba(14,26,54,0.04)] backdrop-blur-md">
+          <div className="rounded-2xl border border-white/60 bg-white/70 p-6 shadow-[0_4px_16px_rgba(12,30,46,0.04)] backdrop-blur-md">
             <p className="font-bebas text-xs uppercase tracking-[0.15em] text-mercury">
               Total Renting Cost
             </p>
@@ -125,7 +125,7 @@ export function RentVsBuyCalculator() {
             </div>
             <p className="mt-1 font-body text-xs text-oxford/50">No equity built</p>
           </div>
-          <div className="rounded-2xl border border-white/60 bg-white/70 p-6 shadow-[0_4px_16px_rgba(14,26,54,0.04)] backdrop-blur-md">
+          <div className="rounded-2xl border border-white/60 bg-white/70 p-6 shadow-[0_4px_16px_rgba(12,30,46,0.04)] backdrop-blur-md">
             <p className="font-bebas text-xs uppercase tracking-[0.15em] text-mercury">
               Net Buying Cost
             </p>
@@ -136,7 +136,7 @@ export function RentVsBuyCalculator() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-white/60 bg-white/70 p-6 shadow-[0_4px_16px_rgba(14,26,54,0.04)] backdrop-blur-md">
+        <div className="rounded-2xl border border-white/60 bg-white/70 p-6 shadow-[0_4px_16px_rgba(12,30,46,0.04)] backdrop-blur-md">
           <div className="space-y-1">
             <ResultRow label="Total Mortgage Payments" value={formatCurrency(monthlyMortgage * 12 * yearsToCompare)} />
             <ResultRow label="Taxes, Insurance, Maintenance" value={formatCurrency((annualTax + annualInsurance + annualMaintenance) * yearsToCompare)} />

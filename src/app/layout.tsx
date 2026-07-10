@@ -81,7 +81,7 @@ export default function RootLayout({
           <main className="relative z-10 flex flex-1 flex-col">
             <ViewTransition>{children}</ViewTransition>
           </main>
-          <div className="sticky bottom-0 z-0">
+          <div className="relative z-0">
             <Footer />
           </div>
         </SmoothScrollProvider>

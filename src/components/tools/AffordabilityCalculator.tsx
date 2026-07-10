@@ -46,7 +46,7 @@ export function AffordabilityCalculator() {
         <LoanTermSelector value={loanTerm} onChange={setLoanTerm} />
       </div>
 
-      <div className="rounded-2xl border border-white/60 bg-white/70 p-8 shadow-[0_8px_32px_rgba(14,26,54,0.06),0_2px_8px_rgba(14,26,54,0.04)] backdrop-blur-md transition-shadow duration-300 hover:shadow-[0_12px_40px_rgba(14,26,54,0.10),0_4px_12px_rgba(14,26,54,0.06)]">
+      <div className="rounded-2xl border border-white/60 bg-white/70 p-8 shadow-[0_8px_32px_rgba(12,30,46,0.06),0_2px_8px_rgba(12,30,46,0.04)] backdrop-blur-md transition-shadow duration-300 hover:shadow-[0_12px_40px_rgba(12,30,46,0.10),0_4px_12px_rgba(12,30,46,0.06)]">
         <p className="font-bebas text-xs uppercase tracking-[0.15em] text-mercury">
           You Can Afford Up To
         </p>

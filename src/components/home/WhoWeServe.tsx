@@ -99,15 +99,15 @@ export function WhoWeServe() {
               <div
                 key={segment.title}
                 data-serve-card
-                className={`relative overflow-hidden rounded-2xl border transition-all duration-300 hover:-translate-y-1 ${
+                className={`group relative overflow-hidden rounded-2xl border transition-all duration-500 ${
                   hasImage
-                    ? "border-white/10 min-h-[420px]"
-                    : "border-mercury/30 bg-white hover:border-platinum"
+                    ? "border-white/10 min-h-[420px] hover:-translate-y-2 hover:shadow-[0_24px_60px_rgba(0,0,0,0.45),0_0_40px_rgba(192,152,64,0.15)]"
+                    : "border-mercury/30 bg-white hover:-translate-y-2 hover:shadow-[0_16px_40px_rgba(12,30,46,0.12)] hover:border-gold/30"
                 }`}
               >
                 {hasImage && (
                   <ClipReveal mode="inset" className="absolute inset-0">
-                    <div data-serve-image className="absolute inset-0 scale-110">
+                    <div data-serve-image className="absolute inset-0 scale-110 transition-transform duration-700 group-hover:scale-[1.18]">
                       <ImageDistortion
                         src={segment.image!}
                         alt=""
@@ -134,8 +134,8 @@ export function WhoWeServe() {
                     className={`mt-4 font-body leading-relaxed ${
                       hasImage ? "text-white/70" : "text-oxford/60"
                     }`}
-                    color={hasImage ? "rgba(255,255,255,0.7)" : "rgba(14,26,54,0.6)"}
-                    dimColor={hasImage ? "rgba(255,255,255,0.1)" : "rgba(14,26,54,0.1)"}
+                    color={hasImage ? "rgba(255,255,255,0.7)" : "rgba(12,30,46,0.6)"}
+                    dimColor={hasImage ? "rgba(255,255,255,0.1)" : "rgba(12,30,46,0.1)"}
                   >
                     {segment.description}
                   </ScrollTextReveal>

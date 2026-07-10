@@ -55,7 +55,7 @@ export function Nav() {
       }
     }
 
-    const darkPages = ["/", "/about", "/contact", "/tools"];
+    const darkPages = ["/", "/about", "/contact", "/tools", "/residential", "/commercial"];
     setIsDarkBg(darkPages.includes(pathname));
   }, [pathname]);
 

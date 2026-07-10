@@ -49,7 +49,7 @@ export function Preloader() {
 
     const waitForFonts = Promise.all([
       document.fonts.ready,
-      new Promise((r) => setTimeout(r, 2200)),
+      new Promise((r) => setTimeout(r, 800)),
     ]);
 
     waitForFonts.then(() => {
@@ -63,6 +63,7 @@ export function Preloader() {
 
     return () => {
       tl.kill();
+      split.revert();
       document.body.style.overflow = "";
     };
   }, []);

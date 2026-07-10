@@ -94,7 +94,7 @@ export function Hero() {
       {/* Subtle grid */}
       <div
         className="absolute inset-0 z-[2] h-[600px] w-full opacity-[0.06]
-          bg-[linear-gradient(to_right,#C8CCD1_1px,transparent_1px),linear-gradient(to_bottom,#C8CCD1_1px,transparent_1px)]
+          bg-[linear-gradient(to_right,#8BA888_1px,transparent_1px),linear-gradient(to_bottom,#8BA888_1px,transparent_1px)]
           bg-[size:6rem_5rem]
           [mask-image:radial-gradient(ellipse_60%_40%_at_50%_0%,#000_60%,transparent_100%)]"
       />
@@ -104,7 +104,7 @@ export function Hero() {
         className="absolute left-1/2 top-[calc(100%-80px)] lg:top-[calc(100%-140px)]
           h-[500px] w-[700px] md:h-[550px] md:w-[1100px] lg:h-[700px] lg:w-[140%]
           -translate-x-1/2 rounded-[100%]
-          bg-[radial-gradient(closest-side,#0E1A36_80%,#1a2d52)]
+          bg-[radial-gradient(closest-side,#0C1E2E_80%,#102333)]
           animate-float z-[2]"
       />
 
@@ -113,7 +113,7 @@ export function Hero() {
         {/* Eyebrow */}
         <p
           ref={eyebrowRef}
-          className="mb-10 font-bebas text-xs uppercase tracking-[0.3em] text-mercury/60"
+          className="mb-10 font-bebas text-xs uppercase tracking-[0.3em] text-platinum/60"
         >
           {SITE.market}
         </p>
@@ -134,7 +134,7 @@ export function Hero() {
         <p
           ref={subtitleRef}
           className="mt-8 max-w-lg mx-auto font-body text-base leading-relaxed
-            text-platinum/50 md:text-lg"
+            text-platinum/75 md:text-lg"
         >
           Residential · Commercial · Land across the Dallas-Fort Worth metroplex.
         </p>
@@ -150,7 +150,7 @@ export function Hero() {
       {/* Bottom fade */}
       <div
         className="absolute bottom-0 inset-x-0 h-48 z-20
-          bg-[linear-gradient(to_top,#0E1A36_15%,transparent)]"
+          bg-[linear-gradient(to_top,#0C1E2E_15%,transparent)]"
       />
     </section>
   );

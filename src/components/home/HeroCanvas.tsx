@@ -10,20 +10,27 @@ function getParticleColor(): THREE.Color {
   const roll = Math.random();
   const color = new THREE.Color();
 
-  if (roll < 0.6) {
+  if (roll < 0.52) {
+    // Ocean azure — Mediterranean sea and pool
     color.setHSL(
-      0.59 + Math.random() * 0.03,
-      0.5 + Math.random() * 0.2,
-      0.5 + Math.random() * 0.15
+      0.56 + Math.random() * 0.04,
+      0.55 + Math.random() * 0.20,
+      0.38 + Math.random() * 0.22
     );
-  } else if (roll < 0.85) {
+  } else if (roll < 0.78) {
+    // Sea-foam teal — turquoise shallows + infinity pool
     color.setHSL(
-      0.58 + Math.random() * 0.03,
-      0.1 + Math.random() * 0.1,
-      0.7 + Math.random() * 0.15
+      0.50 + Math.random() * 0.06,
+      0.42 + Math.random() * 0.22,
+      0.46 + Math.random() * 0.16
     );
   } else {
-    color.setHSL(0.583, 0.05, 0.85 + Math.random() * 0.1);
+    // Coastal gray-blue — architectural concrete + sky
+    color.setHSL(
+      0.58 + Math.random() * 0.04,
+      0.14 + Math.random() * 0.10,
+      0.52 + Math.random() * 0.22
+    );
   }
 
   return color;

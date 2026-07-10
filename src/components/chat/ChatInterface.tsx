@@ -128,8 +128,7 @@ function GlowInputBar({
     if (!value.trim()) setTimeout(() => setExpanded(false), 150);
   };
 
-  const glassClasses =
-    "relative overflow-hidden bg-gradient-to-r from-white/[0.08] via-white/[0.12] to-white/[0.08] backdrop-blur-2xl";
+  const glassBase = "relative overflow-hidden bg-gradient-to-r from-white/[0.08] via-white/[0.12] to-white/[0.08] backdrop-blur-2xl";
 
   return (
     <form
@@ -151,35 +150,27 @@ function GlowInputBar({
         }}
         className={cn(
           "group flex-1 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
-          glassClasses,
+          glassBase,
           expanded
-            ? "rounded-3xl p-3 px-4 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.1),0_2px_4px_-1px_rgba(0,0,0,0.06)]"
-            : "cursor-pointer rounded-full p-2 px-5 shadow-[0_2px_4px_rgba(0,0,0,0.06)]"
+            ? "rounded-3xl border border-oxford/[0.14] p-3 px-4 shadow-[0_6px_24px_rgba(12,30,46,0.14),0_2px_8px_rgba(12,30,46,0.08)] focus-within:shadow-[0_8px_28px_rgba(12,30,46,0.18),0_2px_8px_rgba(12,30,46,0.1)]"
+            : "cursor-pointer rounded-full border border-oxford/[0.12] p-2 px-5 shadow-[0_4px_16px_rgba(12,30,46,0.12),0_1px_4px_rgba(12,30,46,0.08)] hover:shadow-[0_6px_20px_rgba(12,30,46,0.16),0_2px_6px_rgba(12,30,46,0.1)]"
         )}
       >
         <div
           className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-within:opacity-100"
-          style={{ boxShadow: "0 0 0 1px rgba(14,26,54,0.08), 0 0 8px rgba(14,26,54,0.06), 0 0 20px rgba(200,204,209,0.08)" }}
+          style={{ boxShadow: "inset 0 0 0 1px rgba(12,30,46,0.06)" }}
         />
         <div
-          className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300 group-hover:opacity-20 group-focus-within:opacity-20"
-          style={{ background: `radial-gradient(circle 120px at ${mousePos.x}% ${mousePos.y}%, rgba(14,26,54,0.06) 0%, rgba(200,204,209,0.04) 40%, transparent 70%)` }}
+          className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100"
+          style={{ background: `radial-gradient(circle 120px at ${mousePos.x}% ${mousePos.y}%, rgba(12,30,46,0.04) 0%, transparent 70%)` }}
         />
-        <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit] opacity-0 transition-opacity duration-500 group-hover:opacity-30 group-focus-within:opacity-30">
-          <div
-            className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/[0.06] to-transparent group-hover:translate-x-full"
-            style={{ transitionProperty: "transform", transitionDuration: "1500ms", transitionTimingFunction: "ease-out" }}
-          />
-        </div>
-        <div className="pointer-events-none absolute inset-0 rounded-[inherit] bg-gradient-to-r from-oxford/[0.02] via-mercury/[0.03] to-oxford/[0.02] opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-within:opacity-100" />
-        <div className="pointer-events-none absolute inset-0 animate-pulse rounded-[inherit] bg-gradient-to-r from-transparent via-white/[0.04] to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-25 group-focus-within:opacity-25" />
         {ripples.map((r) => (
           <div key={r.id} className="pointer-events-none absolute" style={{ left: r.x - 25, top: r.y - 25, width: 50, height: 50 }}>
             <div className="h-full w-full animate-ping rounded-full bg-gradient-to-r from-oxford/[0.08] via-mercury/[0.06] to-oxford/[0.08]" />
           </div>
         ))}
         {!expanded && (
-          <span className="relative z-10 flex-1 select-none py-1.5 font-body text-sm text-oxford/40">{placeholder}</span>
+          <span className="relative z-10 flex-1 select-none py-1.5 font-body text-sm text-oxford/45">{placeholder}</span>
         )}
         {expanded && (
           <textarea
@@ -192,7 +183,7 @@ function GlowInputBar({
             placeholder={placeholder}
             rows={1}
             disabled={disabled}
-            className="relative z-10 max-h-[104px] min-h-[36px] w-full flex-1 resize-none bg-transparent px-3 py-2 font-body text-sm text-oxford outline-none placeholder:text-oxford/30"
+            className="relative z-10 max-h-[104px] min-h-[36px] w-full flex-1 resize-none bg-transparent px-3 py-2 font-body text-sm text-oxford outline-none placeholder:text-oxford/35"
             style={{ lineHeight: "22px" }}
           />
         )}
@@ -202,14 +193,15 @@ function GlowInputBar({
         disabled={isDisabled}
         aria-label="Send message"
         className={cn(
-          "group relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full transition-all duration-300",
-          glassClasses,
-          isDisabled ? "cursor-not-allowed opacity-50" : "hover:shadow-[0_0_0_1px_rgba(14,26,54,0.1),0_0_12px_rgba(14,26,54,0.06)]"
+          "group relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-oxford/[0.12] transition-all duration-300",
+          glassBase,
+          isDisabled
+            ? "cursor-not-allowed opacity-50 shadow-[0_2px_8px_rgba(12,30,46,0.08)]"
+            : "shadow-[0_4px_16px_rgba(12,30,46,0.14),0_1px_4px_rgba(12,30,46,0.08)] hover:shadow-[0_6px_20px_rgba(12,30,46,0.2),0_2px_6px_rgba(12,30,46,0.1)]"
         )}
-        style={{ boxShadow: "0 2px 4px rgba(0,0,0,0.06)" }}
       >
         <div className="pointer-events-none absolute inset-0 rounded-full bg-oxford/[0.06] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" className={cn("relative z-10 transition-colors duration-200", isDisabled ? "text-oxford/30" : "text-oxford/70")}>
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" className={cn("relative z-10 transition-colors duration-200", isDisabled ? "text-oxford/30" : "text-oxford/80")}>
           <path d="M16 22L16 10M16 10L11 15M16 10L21 15" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
@@ -355,7 +347,7 @@ export function ChatInterface() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="relative flex-1 overflow-y-auto">
+      <div className="relative flex-1 overflow-y-auto" data-lenis-prevent>
         {!hasMessages && (
           <div className="absolute inset-0 z-0">
             <Suspense fallback={null}>
@@ -371,14 +363,14 @@ export function ChatInterface() {
             {!hasMessages && (
               <div ref={welcomeRef} className="flex flex-col items-center justify-end pb-12 pt-[40vh] text-center">
                 <div>
-                  <p ref={welcomeEyebrowRef} className="font-bebas text-xs uppercase tracking-[0.2em] text-mercury">
+                  <p ref={welcomeEyebrowRef} className="font-bebas text-xs uppercase tracking-[0.2em] text-oxford/50">
                     AI-Powered Advisory
                   </p>
                   <h2 ref={welcomeHeadingRef} className="mt-3 text-3xl text-oxford sm:text-4xl md:text-5xl">
                     <span className="font-cormorant">Ask </span>
                     <span className="font-bebas">CRESTLINE.</span>
                   </h2>
-                  <p ref={welcomeDescRef} className="mx-auto mt-4 max-w-md font-body text-sm text-oxford/50">
+                  <p ref={welcomeDescRef} className="mx-auto mt-4 max-w-md font-body text-sm text-oxford/65">
                     Get instant answers about our services, team, market
                     insights, and the real estate process.
                   </p>
@@ -389,7 +381,7 @@ export function ChatInterface() {
                     <button
                       key={option.value}
                       onClick={() => handleOptionClick(option)}
-                      className="rounded-full border border-mercury/40 bg-white/80 px-5 py-2.5 font-body text-sm text-oxford/60 backdrop-blur-sm transition-all duration-300 hover:border-oxford/30 hover:bg-white hover:text-oxford"
+                      className="rounded-full border border-oxford/15 bg-white px-5 py-2.5 font-body text-sm text-oxford/70 shadow-[0_1px_4px_rgba(12,30,46,0.06)] transition-all duration-300 hover:border-oxford/30 hover:shadow-[0_2px_8px_rgba(12,30,46,0.1)] hover:text-oxford"
                     >
                       {option.label}
                     </button>
@@ -462,7 +454,7 @@ export function ChatInterface() {
         </div>
       </div>
 
-      <div className="bg-white/80 p-4 backdrop-blur-sm">
+      <div className="p-4">
         <GlowInputBar
           value={input}
           onChange={setInput}

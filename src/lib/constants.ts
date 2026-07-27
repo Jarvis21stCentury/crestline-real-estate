@@ -18,7 +18,7 @@ export const AGENT = {
   fullName: "Raza Khan",
   title: "The Khan Group | JPAR® Real Estate",
   license: "0705251",
-  photo: "https://dtzulyujzhqiu.cloudfront.net/jpandassociates386/profiles/1775849663.png",
+  photo: "/images/team/raza-khan.jpg",
   languages: ["English", "Hindi", "Urdu"],
   social: {
     facebook: "https://www.facebook.com/razakhanre",
@@ -42,6 +42,7 @@ export const NAV_LINKS = [
   { label: "About", href: "/about" },
   { label: "Commercial", href: "/commercial" },
   { label: "Residential", href: "/residential" },
+  { label: "Land", href: "/land" },
   { label: "AI Advisor", href: "/chat" },
   { label: "Tools", href: "/tools" },
   { label: "Contact", href: "/contact" },
@@ -211,6 +212,7 @@ export const TEAM = [
   {
     name: "Raza Khan",
     title: "Licensed Broker | The Khan Group",
+    photo: AGENT.photo,
     bio: "Nine years of experience across residential, commercial, land, and investment transactions in the Dallas-Fort Worth metroplex. Over $50M closed in North Texas. JPAR Agent of the Year finalist 2023. Circle of Excellence 2021 & 2022. Languages: English, Hindi, Urdu.",
     credentials: [
       "Licensed Texas Real Estate Broker, #0705251",
@@ -219,6 +221,13 @@ export const TEAM = [
       "RENE — Real Estate Negotiation Expert",
       "PSA — Certified Pricing Strategy Advisor",
     ],
+  },
+  {
+    name: "Arsalan Memon",
+    title: "Realtor | The Khan Group",
+    photo: null,
+    bio: "Realtor with The Khan Group, working alongside Raza Khan to serve buyers and sellers across the Dallas-Fort Worth metroplex.",
+    credentials: [] as string[],
   },
 ];
 
@@ -398,15 +407,6 @@ export const COMMERCIAL_LISTINGS: Listing[] = [
     url: "https://razakhan.jpar.com/property/37-20549869-9105-c-f-hawn-freeway-dallas-TX-75217",
   },
   {
-    address: "9212 E Par View Circle",
-    city: "Grand Prairie", state: "TX", zip: "75104",
-    price: "$187,600", priceRaw: 187600,
-    beds: 0, baths: 0, sqft: 0,
-    type: "Land",
-    photo: "https://d36xftgacqn2p.cloudfront.net/listingphotos37/20824681-1.jpg",
-    url: "https://razakhan.jpar.com/property/37-20824681-9212-e-par-view-circle-grand-prairie-TX-75104",
-  },
-  {
     address: "623 W Main Street",
     city: "Arlington", state: "TX", zip: "76010",
     price: "$400/mo", priceRaw: 400,
@@ -414,6 +414,18 @@ export const COMMERCIAL_LISTINGS: Listing[] = [
     type: "Commercial Lease",
     photo: "https://d36xftgacqn2p.cloudfront.net/listingphotos37/20222840-1.jpg",
     url: "https://razakhan.jpar.com/property/37-20222840-623-w-main-street-arlington-TX-76010",
+  },
+];
+
+export const LAND_LISTINGS: Listing[] = [
+  {
+    address: "9212 E Par View Circle",
+    city: "Grand Prairie", state: "TX", zip: "75104",
+    price: "$187,600", priceRaw: 187600,
+    beds: 0, baths: 0, sqft: 0,
+    type: "Land",
+    photo: "https://d36xftgacqn2p.cloudfront.net/listingphotos37/20824681-1.jpg",
+    url: "https://razakhan.jpar.com/property/37-20824681-9212-e-par-view-circle-grand-prairie-TX-75104",
   },
 ];
 

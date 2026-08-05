@@ -1,35 +1,71 @@
 import type { Metadata } from "next";
 import { AnimatedPageHeader } from "@/components/listings/AnimatedPageHeader";
-import { ListingsGrid } from "@/components/listings/ListingsGrid";
+import { OfferingsSection } from "@/components/listings/OfferingsSection";
+import { ProcessSection } from "@/components/listings/ProcessSection";
+import { PastWorkSection } from "@/components/listings/PastWorkSection";
 import { Marquee } from "@/components/ui/Marquee";
-import { COMMERCIAL_LISTINGS } from "@/lib/constants";
+import { CTASection } from "@/components/home/CTASection";
+import { COMMERCIAL_OFFERINGS, COMMERCIAL_PROCESS, COMMERCIAL_PAST_WORK } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Commercial",
   description:
-    "Commercial and lease listings in Dallas-Fort Worth. Raza Khan — CCIM Institute credentials.",
+    "Commercial real estate services in Dallas-Fort Worth. Raza Khan — CCIM Institute credentials.",
 };
 
 export default function CommercialPage() {
   return (
     <>
       <AnimatedPageHeader
-        eyebrow="Browse DFW"
+        eyebrow="Commercial Real Estate"
         titleLine1="Commercial"
         titleLine2="Real Estate"
-        subtitle="Retail, office, and industrial listings across Dallas-Fort Worth. CCIM Institute credentials on every deal."
+        subtitle="Retail, office, and industrial representation across Dallas-Fort Worth. CCIM Institute credentials on every deal."
       />
 
       <Marquee
-        items={["Commercial", "Retail", "Office", "Lease", "CCIM Institute", "DFW", "Dallas", "Fort Worth"]}
+        items={["Commercial", "Retail", "Office", "Industrial", "Lease", "CCIM Institute", "DFW", "Dallas", "Fort Worth"]}
         speed={35}
         dark
       />
 
-      <ListingsGrid
-        listings={COMMERCIAL_LISTINGS}
-        emptyNote="Commercial inventory varies. Contact Raza directly for off-market opportunities — 214-986-7461."
+      <OfferingsSection
+        eyebrow="What We Offer"
+        title={
+          <>
+            <span className="font-cormorant">Commercial </span>
+            <span className="font-bebas">SERVICES</span>
+          </>
+        }
+        description="Institutional-grade underwriting applied to commercial transactions of every size."
+        offerings={COMMERCIAL_OFFERINGS}
       />
+
+      <ProcessSection
+        eyebrow="How It Works"
+        title={
+          <>
+            <span className="font-cormorant">The </span>
+            <span className="font-bebas">PROCESS</span>
+          </>
+        }
+        description="A clear, structured path from first conversation to closing."
+        steps={COMMERCIAL_PROCESS}
+      />
+
+      <PastWorkSection
+        eyebrow="Representative Work"
+        title={
+          <>
+            <span className="font-cormorant">Deals We </span>
+            <span className="font-playfair italic">Close</span>
+          </>
+        }
+        description="A sample of the commercial transactions we handle across Dallas-Fort Worth."
+        items={COMMERCIAL_PAST_WORK}
+      />
+
+      <CTASection />
     </>
   );
 }

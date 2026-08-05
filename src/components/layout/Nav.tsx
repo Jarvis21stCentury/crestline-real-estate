@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "@/lib/gsap-init";
 import { cn } from "@/lib/utils";
-import { SITE, NAV_LINKS } from "@/lib/constants";
+import { SITE, NAV_LINKS, NAV_LINKS_FLAT, isNavGroup } from "@/lib/constants";
 import { Button } from "@/components/ui/Button";
 import { MagneticElement } from "@/components/ui/MagneticElement";
 
@@ -21,12 +21,14 @@ function isSectionDark(el: Element): boolean {
 export function Nav() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isDarkBg, setIsDarkBg] = useState(true);
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
   const pathname = usePathname();
   const headerRef = useRef<HTMLElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const menuItemsRef = useRef<HTMLDivElement>(null);
   const indicatorRef = useRef<HTMLDivElement>(null);
   const desktopLinksRef = useRef<HTMLDivElement>(null);
+  const groupRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   const detectBackground = useCallback(() => {
     const checkY = 60;
@@ -55,7 +57,7 @@ export function Nav() {
       }
     }
 
-    const darkPages = ["/", "/about", "/contact", "/tools", "/residential", "/commercial", "/land"];
+    const darkPages = ["/", "/about", "/contact", "/tools", "/residential", "/commercial", "/land", "/investment"];
     setIsDarkBg(darkPages.includes(pathname));
   }, [pathname]);
 
@@ -74,11 +76,24 @@ export function Nav() {
 
   useEffect(() => {
     setMobileOpen(false);
+    setOpenGroup(null);
     requestAnimationFrame(() => {
       detectBackground();
       setTimeout(() => detectBackground(), 150);
     });
   }, [pathname, detectBackground]);
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    if (!openGroup) return;
+
+    const onClick = (e: MouseEvent) => {
+      const el = groupRefs.current[openGroup];
+      if (el && !el.contains(e.target as Node)) setOpenGroup(null);
+    };
+    document.addEventListener("mousedown", onClick);
+    return () => document.removeEventListener("mousedown", onClick);
+  }, [openGroup]);
 
   // Progressive blur on scroll
   useEffect(() => {
@@ -134,7 +149,7 @@ export function Nav() {
     const canHover = window.matchMedia("(hover: hover)").matches;
     if (!canHover) return;
 
-    const links = container.querySelectorAll<HTMLElement>("a");
+    const links = container.querySelectorAll<HTMLElement>("a, [data-nav-trigger]");
 
     const moveIndicator = (el: HTMLElement) => {
       const containerRect = container.getBoundingClientRect();
@@ -169,7 +184,7 @@ export function Nav() {
     };
   }, []);
 
-  const navOrder = NAV_LINKS.map((l) => l.href);
+  const navOrder = NAV_LINKS_FLAT.map((l) => l.href);
   const currentIndex = navOrder.indexOf(pathname);
   const getTransitionType = (targetHref: string) => {
     const targetIndex = navOrder.indexOf(targetHref);
@@ -221,12 +236,104 @@ export function Nav() {
             )}
           />
 
-          {NAV_LINKS.map((link) => {
-            const tt = getTransitionType(link.href);
+          {NAV_LINKS.map((item) => {
+            if (isNavGroup(item)) {
+              const active = item.links.some((l) => l.href === pathname);
+              const isOpen = openGroup === item.label;
+
+              return (
+                <div
+                  key={item.label}
+                  ref={(el) => {
+                    groupRefs.current[item.label] = el;
+                  }}
+                  className="relative"
+                  onMouseEnter={() => {
+                    if (window.matchMedia("(hover: hover)").matches) setOpenGroup(item.label);
+                  }}
+                  onMouseLeave={() => {
+                    if (window.matchMedia("(hover: hover)").matches) setOpenGroup(null);
+                  }}
+                >
+                  <MagneticElement strength={0.2} radius={80}>
+                    <button
+                      type="button"
+                      data-nav-trigger
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenGroup(isOpen ? null : item.label)}
+                      className={cn(
+                        "relative z-10 flex items-center gap-1 rounded-full px-4 py-2 font-body text-sm tracking-[0.05em] transition-colors duration-300 [font-variant:small-caps]",
+                        light
+                          ? active
+                            ? "bg-white/[0.14] text-white"
+                            : "text-white/70 hover:text-white"
+                          : active
+                            ? "bg-oxford/[0.08] text-oxford"
+                            : "text-oxford/60 hover:text-oxford"
+                      )}
+                    >
+                      {item.label}
+                      <svg
+                        width="10"
+                        height="10"
+                        viewBox="0 0 10 10"
+                        className={cn("transition-transform duration-300", isOpen && "rotate-180")}
+                      >
+                        <path
+                          d="M2 3.5L5 6.5L8 3.5"
+                          stroke="currentColor"
+                          strokeWidth="1.3"
+                          fill="none"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </button>
+                  </MagneticElement>
+
+                  <div
+                    className={cn(
+                      "absolute left-1/2 top-full z-20 mt-3 w-48 -translate-x-1/2 origin-top rounded-2xl border p-1.5 backdrop-blur-lg transition-all duration-200",
+                      light
+                        ? "bg-oxford border-white/[0.1]"
+                        : "bg-white border-oxford/[0.06] shadow-[0_12px_32px_rgba(0,0,0,0.12)]",
+                      isOpen
+                        ? "pointer-events-auto scale-100 opacity-100"
+                        : "pointer-events-none scale-95 opacity-0"
+                    )}
+                  >
+                    {item.links.map((link) => (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        {...(getTransitionType(link.href)
+                          ? { transitionTypes: [getTransitionType(link.href)!] }
+                          : {})}
+                        onClick={() => setOpenGroup(null)}
+                        className={cn(
+                          "block rounded-xl px-4 py-2.5 font-body text-sm transition-colors duration-200",
+                          pathname === link.href
+                            ? light
+                              ? "bg-white/[0.14] text-white"
+                              : "bg-oxford/[0.08] text-oxford"
+                            : light
+                              ? "text-white/70 hover:bg-white/[0.08] hover:text-white"
+                              : "text-oxford/60 hover:bg-oxford/[0.05] hover:text-oxford"
+                        )}
+                      >
+                        {link.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              );
+            }
+
+            const tt = getTransitionType(item.href);
             return (
-              <MagneticElement key={link.href} strength={0.2} radius={80}>
+              <MagneticElement key={item.href} strength={0.2} radius={80}>
                 <Link
-                  href={link.href}
+                  href={item.href}
                   {...(tt ? { transitionTypes: [tt] } : {})}
                   onClick={() => {
                     const sp = Math.min(window.scrollY / document.documentElement.scrollHeight, 1);
@@ -235,15 +342,15 @@ export function Nav() {
                   className={cn(
                     "relative z-10 block rounded-full px-4 py-2 font-body text-sm tracking-[0.05em] transition-colors duration-300 [font-variant:small-caps]",
                     light
-                      ? pathname === link.href
+                      ? pathname === item.href
                         ? "bg-white/[0.14] text-white"
                         : "text-white/70 hover:text-white"
-                      : pathname === link.href
+                      : pathname === item.href
                         ? "bg-oxford/[0.08] text-oxford"
                         : "text-oxford/60 hover:text-oxford"
                   )}
                 >
-                  {link.label}
+                  {item.label}
                 </Link>
               </MagneticElement>
             );
@@ -303,22 +410,51 @@ export function Nav() {
         style={{ clipPath: "circle(0% at 95% 3%)" }}
       >
         <div ref={menuItemsRef} className="flex h-full flex-col items-center justify-center gap-6">
-          {NAV_LINKS.map((link) => (
-            <div key={link.href} data-menu-item>
-              <Link
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                className={cn(
-                  "rounded-full px-8 py-3 font-cormorant text-2xl transition-all duration-300",
-                  pathname === link.href
-                    ? "bg-white/15 text-white"
-                    : "text-platinum/70 hover:bg-white/10 hover:text-white"
-                )}
-              >
-                {link.label}
-              </Link>
-            </div>
-          ))}
+          {NAV_LINKS.map((item) => {
+            if (isNavGroup(item)) {
+              return (
+                <div key={item.label} data-menu-item className="flex flex-col items-center gap-3">
+                  <span className="font-bebas text-xs uppercase tracking-[0.25em] text-platinum/40">
+                    {item.label}
+                  </span>
+                  <div className="flex flex-col items-center gap-1">
+                    {item.links.map((link) => (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        onClick={() => setMobileOpen(false)}
+                        className={cn(
+                          "rounded-full px-6 py-2 font-cormorant text-xl transition-all duration-300",
+                          pathname === link.href
+                            ? "bg-white/15 text-white"
+                            : "text-platinum/70 hover:bg-white/10 hover:text-white"
+                        )}
+                      >
+                        {link.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              );
+            }
+
+            return (
+              <div key={item.href} data-menu-item>
+                <Link
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className={cn(
+                    "rounded-full px-8 py-3 font-cormorant text-2xl transition-all duration-300",
+                    pathname === item.href
+                      ? "bg-white/15 text-white"
+                      : "text-platinum/70 hover:bg-white/10 hover:text-white"
+                  )}
+                >
+                  {item.label}
+                </Link>
+              </div>
+            );
+          })}
           <div className="mt-4" data-menu-item>
             <Button variant="cta" href="/contact">
               Get a Consultation

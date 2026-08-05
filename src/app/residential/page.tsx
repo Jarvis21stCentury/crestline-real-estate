@@ -1,32 +1,71 @@
 import type { Metadata } from "next";
 import { AnimatedPageHeader } from "@/components/listings/AnimatedPageHeader";
-import { ListingsGrid } from "@/components/listings/ListingsGrid";
+import { OfferingsSection } from "@/components/listings/OfferingsSection";
+import { ProcessSection } from "@/components/listings/ProcessSection";
+import { PastWorkSection } from "@/components/listings/PastWorkSection";
 import { Marquee } from "@/components/ui/Marquee";
-import { RESIDENTIAL_LISTINGS } from "@/lib/constants";
+import { CTASection } from "@/components/home/CTASection";
+import { RESIDENTIAL_OFFERINGS, RESIDENTIAL_PROCESS, RESIDENTIAL_PAST_WORK } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "Residential Listings",
+  title: "Residential",
   description:
-    "Browse active single-family homes across the Dallas-Fort Worth metroplex listed by Raza Khan, Licensed Texas Real Estate Broker.",
+    "Residential buying and selling services across the Dallas-Fort Worth metroplex, from Raza Khan, Licensed Texas Real Estate Broker.",
 };
 
 export default function ResidentialPage() {
   return (
     <>
       <AnimatedPageHeader
-        eyebrow="Browse DFW"
+        eyebrow="Residential Real Estate"
         titleLine1="Residential"
-        titleLine2="Listings"
-        subtitle={`${RESIDENTIAL_LISTINGS.length} active single-family homes across Dallas-Fort Worth. All JPAR® MLS-listed — click any card to view full details.`}
+        titleLine2="Real Estate"
+        subtitle="Full-service buyer and seller representation across Dallas-Fort Worth, at every price point."
       />
 
       <Marquee
-        items={["Single-Family", "DFW Metro", "Active Listings", "MLS Listed", "JPAR®", "Move-In Ready", "Dallas", "Fort Worth"]}
+        items={["Single-Family", "Buyers", "Sellers", "DFW Metro", "PSA Certified", "Dallas", "Fort Worth"]}
         speed={35}
         dark
       />
 
-      <ListingsGrid listings={RESIDENTIAL_LISTINGS} />
+      <OfferingsSection
+        eyebrow="What We Offer"
+        title={
+          <>
+            <span className="font-cormorant">Residential </span>
+            <span className="font-bebas">SERVICES</span>
+          </>
+        }
+        description="Broker-level analysis on every home — whether you're buying your first, selling to move up, or building a rental portfolio."
+        offerings={RESIDENTIAL_OFFERINGS}
+      />
+
+      <ProcessSection
+        eyebrow="How It Works"
+        title={
+          <>
+            <span className="font-cormorant">The </span>
+            <span className="font-bebas">PROCESS</span>
+          </>
+        }
+        description="A clear, structured path from first conversation to closing."
+        steps={RESIDENTIAL_PROCESS}
+      />
+
+      <PastWorkSection
+        eyebrow="Representative Work"
+        title={
+          <>
+            <span className="font-cormorant">Homes We&apos;ve </span>
+            <span className="font-playfair italic">Helped Close</span>
+          </>
+        }
+        description="A sample of the residential transactions we handle across Dallas-Fort Worth."
+        items={RESIDENTIAL_PAST_WORK}
+      />
+
+      <CTASection />
     </>
   );
 }

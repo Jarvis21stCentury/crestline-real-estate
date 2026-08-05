@@ -6,7 +6,7 @@ import { useGSAP } from "@gsap/react";
 import { gsap } from "@/lib/gsap-init";
 import { Container } from "@/components/ui/Container";
 import { MagneticElement } from "@/components/ui/MagneticElement";
-import { SITE, NAV_LINKS, SERVICES, AGENT } from "@/lib/constants";
+import { SITE, NAV_LINKS_FLAT, SERVICES, AGENT } from "@/lib/constants";
 
 const serviceLinks = SERVICES.slice(0, 4).map((s) => s.title);
 
@@ -124,7 +124,7 @@ export function Footer() {
               Navigation
             </h4>
             <ul className="space-y-3">
-              {NAV_LINKS.map((link) => (
+              {NAV_LINKS_FLAT.map((link) => (
                 <li key={link.href}>
                   <MagneticElement strength={0.15} radius={60}>
                     <Link

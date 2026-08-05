@@ -37,16 +37,42 @@ export const AGENT = {
   },
 };
 
-export const NAV_LINKS = [
+export interface NavLink {
+  label: string;
+  href: string;
+}
+
+export interface NavGroup {
+  label: string;
+  links: NavLink[];
+}
+
+export type NavItem = NavLink | NavGroup;
+
+export function isNavGroup(item: NavItem): item is NavGroup {
+  return "links" in item;
+}
+
+export const NAV_LINKS: NavItem[] = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
-  { label: "Commercial", href: "/commercial" },
-  { label: "Residential", href: "/residential" },
-  { label: "Land", href: "/land" },
+  {
+    label: "Services",
+    links: [
+      { label: "Commercial", href: "/commercial" },
+      { label: "Residential", href: "/residential" },
+      { label: "Land", href: "/land" },
+      { label: "Investment", href: "/investment" },
+    ],
+  },
   { label: "AI Advisor", href: "/chat" },
   { label: "Tools", href: "/tools" },
   { label: "Contact", href: "/contact" },
 ];
+
+export const NAV_LINKS_FLAT: NavLink[] = NAV_LINKS.flatMap((item) =>
+  isNavGroup(item) ? item.links : [item]
+);
 
 export const STATS = [
   { value: "$50M+", label: "Closed in North Texas" },
@@ -115,6 +141,243 @@ export const WHO_WE_SERVE = [
       "1031 exchange and portfolio repositioning",
     ],
     image: "/images/commercial.jpg",
+  },
+];
+
+export interface Offering {
+  title: string;
+  description: string;
+}
+
+export interface ProcessStep {
+  title: string;
+  description: string;
+}
+
+export interface PastWorkItem {
+  type: string;
+  location: string;
+  priceRange: string;
+  description: string;
+  image: string;
+}
+
+export const RESIDENTIAL_OFFERINGS: Offering[] = [
+  {
+    title: "First-Time & Move-Up Buyers",
+    description:
+      "Patient, step-by-step guidance for first-time buyers, and strategic timing and negotiation for move-up buyers.",
+  },
+  {
+    title: "Sellers",
+    description:
+      "PSA-certified pricing strategy using real comparable sales data, market positioning, and fast-close execution.",
+  },
+  {
+    title: "Investment Property Buyers",
+    description:
+      "Cap rate analysis and rental projections for clients building a single-family rental portfolio.",
+  },
+  {
+    title: "Relocation Clients",
+    description:
+      "Submarket comparisons, school district research, and commute-pattern analysis for clients moving into DFW.",
+  },
+];
+
+export const RESIDENTIAL_PROCESS: ProcessStep[] = [
+  {
+    title: "Consultation",
+    description:
+      "We discuss your priorities — location, size, budget, and timeline for buyers, or pricing goals for sellers.",
+  },
+  {
+    title: "Strategy",
+    description:
+      "Buyers get a targeted property search with market analysis on every home. Sellers get a PSA-backed comparative market analysis.",
+  },
+  {
+    title: "Execution",
+    description:
+      "Showings, tours, and RENE-designated negotiation — with honest, no-sugarcoating assessments along the way.",
+  },
+  {
+    title: "Closing",
+    description:
+      "Inspections, appraisals, and paperwork managed end-to-end, with availability for questions throughout.",
+  },
+];
+
+export const RESIDENTIAL_PAST_WORK: PastWorkItem[] = [
+  {
+    type: "Single-Family Home",
+    location: "Frisco, TX",
+    priceRange: "$500K – $600K",
+    description:
+      "Move-up buyer represented from search through close in a competitive multiple-offer environment.",
+    image: "/images/residential.jpg",
+  },
+  {
+    type: "Single-Family Home",
+    location: "Carrollton, TX",
+    priceRange: "$400K – $500K",
+    description:
+      "First-time buyer guided through financing, inspection, and negotiation to a successful close.",
+    image: "/images/architecture.jpg",
+  },
+  {
+    type: "Single-Family Home",
+    location: "Fort Worth, TX",
+    priceRange: "$350K – $450K",
+    description:
+      "Seller representation with PSA-backed pricing strategy resulting in a fast, near-asking sale.",
+    image: "/images/city-aerial.jpg",
+  },
+];
+
+export const COMMERCIAL_OFFERINGS: Offering[] = [
+  {
+    title: "Retail Pad Sites & Acquisitions",
+    description:
+      "Site selection and acquisition analysis for retail investors and owner-users across DFW growth corridors.",
+  },
+  {
+    title: "Office & Industrial Leasing",
+    description:
+      "Tenant and landlord representation for office suites and industrial/warehouse space.",
+  },
+  {
+    title: "Commercial Investment Properties",
+    description:
+      "Acquisition and disposition of income-producing commercial assets, backed by CCIM Institute underwriting.",
+  },
+  {
+    title: "1031 Exchange Identification",
+    description:
+      "Replacement property sourcing and coordination for clients executing a like-kind exchange.",
+  },
+];
+
+export const COMMERCIAL_PROCESS: ProcessStep[] = [
+  {
+    title: "Consultation",
+    description:
+      "We discuss your objectives, timeline, and asset criteria — no pressure, no obligation.",
+  },
+  {
+    title: "Strategy",
+    description:
+      "Financial modeling and opportunity identification, backed by CCIM Institute-level underwriting.",
+  },
+  {
+    title: "Execution",
+    description:
+      "Due diligence, negotiations, and closing coordination — keeping you informed at every step.",
+  },
+  {
+    title: "Ongoing Relationship",
+    description:
+      "Continued support as your portfolio grows, not a one-time transaction.",
+  },
+];
+
+export const COMMERCIAL_PAST_WORK: PastWorkItem[] = [
+  {
+    type: "Retail Pad Site",
+    location: "Plano, TX",
+    priceRange: "$1M – $2M",
+    description:
+      "CCIM-backed acquisition analysis supporting a retail investor's site selection.",
+    image: "/images/commercial.jpg",
+  },
+  {
+    type: "Office Suite",
+    location: "Frisco, TX",
+    priceRange: "$500K – $1M",
+    description:
+      "Lease negotiation and site evaluation for a growing professional services tenant.",
+    image: "/images/office-interior.jpg",
+  },
+  {
+    type: "Industrial / Warehouse",
+    location: "Grand Prairie, TX",
+    priceRange: "$750K – $1.5M",
+    description:
+      "Acquisition due diligence and closing coordination for an industrial buyer.",
+    image: "/images/city-aerial.jpg",
+  },
+];
+
+export const INVESTMENT_OFFERINGS: Offering[] = [
+  {
+    title: "Residential Investment",
+    description:
+      "Single-family rental property analysis, cash flow modeling, and cap rate evaluation.",
+  },
+  {
+    title: "Commercial Investment",
+    description:
+      "Retail, office, industrial, and land investment acquisitions for portfolio diversification.",
+  },
+  {
+    title: "1031 Exchange Coordination",
+    description:
+      "Replacement property identification and coordination within IRS timelines.",
+  },
+  {
+    title: "Portfolio Building",
+    description:
+      "Strategy and execution across multiple acquisitions for clients building a rental or commercial portfolio.",
+  },
+];
+
+export const INVESTMENT_PROCESS: ProcessStep[] = [
+  {
+    title: "Consultation",
+    description:
+      "We discuss your investment goals, target returns, and existing portfolio strategy.",
+  },
+  {
+    title: "Strategy",
+    description:
+      "Financial modeling, cap rate and cash flow analysis, and opportunity identification across asset types.",
+  },
+  {
+    title: "Execution",
+    description:
+      "Acquisition, due diligence, and RENE-designated negotiation on every offer.",
+  },
+  {
+    title: "Ongoing Relationship",
+    description:
+      "Portfolio management support and repeat-deal partnership as your holdings grow.",
+  },
+];
+
+export const INVESTMENT_PAST_WORK: PastWorkItem[] = [
+  {
+    type: "Single-Family Rental",
+    location: "McKinney, TX",
+    priceRange: "$300K – $400K",
+    description:
+      "Cash flow modeling and cap rate analysis supporting a client's first rental property purchase.",
+    image: "/images/residential.jpg",
+  },
+  {
+    type: "Multi-Property Portfolio",
+    location: "DFW Metro",
+    priceRange: "$1M+",
+    description:
+      "Portfolio strategy across multiple acquisitions for a repeat investor client.",
+    image: "/images/architecture.jpg",
+  },
+  {
+    type: "1031 Exchange",
+    location: "Dallas, TX",
+    priceRange: "$500K – $1M",
+    description:
+      "Exchange coordination and replacement property identification within IRS timelines.",
+    image: "/images/office-interior.jpg",
   },
 ];
 
@@ -214,6 +477,12 @@ export const TEAM = [
     title: "Licensed Broker | The Khan Group",
     photo: AGENT.photo,
     bio: "Nine years of experience across residential, commercial, land, and investment transactions in the Dallas-Fort Worth metroplex. Over $50M closed in North Texas. JPAR Agent of the Year finalist 2023. Circle of Excellence 2021 & 2022. Languages: English, Hindi, Urdu.",
+    specialties: [
+      "Residential Sales",
+      "Commercial Real Estate",
+      "Land & Development",
+      "Investment Advisory",
+    ],
     credentials: [
       "Licensed Texas Real Estate Broker, #0705251",
       "CCIM Institute — Advanced Credentials",
@@ -227,6 +496,7 @@ export const TEAM = [
     title: "Realtor | The Khan Group",
     photo: null,
     bio: "Realtor with The Khan Group, working alongside Raza Khan to serve buyers and sellers across the Dallas-Fort Worth metroplex.",
+    specialties: [] as string[],
     credentials: [] as string[],
   },
 ];

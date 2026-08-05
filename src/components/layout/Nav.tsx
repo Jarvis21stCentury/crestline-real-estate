@@ -291,39 +291,50 @@ export function Nav() {
                     </button>
                   </MagneticElement>
 
+                  {/*
+                    The pt-3 here is a hover "bridge" — it's padding (part of this
+                    element's own hit box), not a margin gap, so the pointer never
+                    crosses dead space between the trigger and the panel below.
+                  */}
                   <div
                     className={cn(
-                      "absolute left-1/2 top-full z-20 mt-3 w-48 -translate-x-1/2 origin-top rounded-2xl border p-1.5 backdrop-blur-lg transition-all duration-200",
-                      light
-                        ? "bg-oxford border-white/[0.1]"
-                        : "bg-white border-oxford/[0.06] shadow-[0_12px_32px_rgba(0,0,0,0.12)]",
+                      "absolute left-1/2 top-full z-20 w-48 -translate-x-1/2 origin-top pt-3 transition-all duration-200",
                       isOpen
                         ? "pointer-events-auto scale-100 opacity-100"
                         : "pointer-events-none scale-95 opacity-0"
                     )}
                   >
-                    {item.links.map((link) => (
-                      <Link
-                        key={link.href}
-                        href={link.href}
-                        {...(getTransitionType(link.href)
-                          ? { transitionTypes: [getTransitionType(link.href)!] }
-                          : {})}
-                        onClick={() => setOpenGroup(null)}
-                        className={cn(
-                          "block rounded-xl px-4 py-2.5 font-body text-sm transition-colors duration-200",
-                          pathname === link.href
-                            ? light
-                              ? "bg-white/[0.14] text-white"
-                              : "bg-oxford/[0.08] text-oxford"
-                            : light
-                              ? "text-white/70 hover:bg-white/[0.08] hover:text-white"
-                              : "text-oxford/60 hover:bg-oxford/[0.05] hover:text-oxford"
-                        )}
-                      >
-                        {link.label}
-                      </Link>
-                    ))}
+                    <div
+                      className={cn(
+                        "rounded-2xl border p-1.5 backdrop-blur-lg",
+                        light
+                          ? "bg-oxford border-white/[0.1]"
+                          : "bg-white border-oxford/[0.06] shadow-[0_12px_32px_rgba(0,0,0,0.12)]"
+                      )}
+                    >
+                      {item.links.map((link) => (
+                        <Link
+                          key={link.href}
+                          href={link.href}
+                          {...(getTransitionType(link.href)
+                            ? { transitionTypes: [getTransitionType(link.href)!] }
+                            : {})}
+                          onClick={() => setOpenGroup(null)}
+                          className={cn(
+                            "block rounded-xl px-4 py-2.5 font-body text-sm transition-colors duration-200",
+                            pathname === link.href
+                              ? light
+                                ? "bg-white/[0.14] text-white"
+                                : "bg-oxford/[0.08] text-oxford"
+                              : light
+                                ? "text-white/70 hover:bg-white/[0.08] hover:text-white"
+                                : "text-oxford/60 hover:bg-oxford/[0.05] hover:text-oxford"
+                          )}
+                        >
+                          {link.label}
+                        </Link>
+                      ))}
+                    </div>
                   </div>
                 </div>
               );

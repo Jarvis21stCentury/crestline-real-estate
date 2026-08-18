@@ -6,11 +6,47 @@ import { usePathname } from "next/navigation";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "@/lib/gsap-init";
 import { cn } from "@/lib/utils";
-import { SITE, NAV_LINKS, NAV_LINKS_FLAT, isNavGroup } from "@/lib/constants";
+import { SITE, NAV_LINKS, NAV_LINKS_FLAT, isNavGroup, CTA } from "@/lib/constants";
+import { CONVERSIONS, trackEvent } from "@/lib/analytics";
 import { Button } from "@/components/ui/Button";
 import { MagneticElement } from "@/components/ui/MagneticElement";
 
 const DARK_CLASSES = ["bg-oxford", "bg-oxford/", "bg-[linear-gradient"];
+
+/**
+ * Nav CTA with the complimentary-consultation tooltip (task 2.5).
+ *
+ * The tooltip must appear on BOTH hover and keyboard focus — `group-focus-within`
+ * is what makes it reachable by Tab, and dropping it fails the acceptance test.
+ * Mobile has no hover at all, which is why the Contact page carries the same
+ * message as permanent microcopy instead of a tooltip.
+ */
+function NavCta({ light }: { light: boolean }) {
+  return (
+    <div className="group relative">
+      <Button
+        variant={light ? "cta" : "primary"}
+        href="/contact"
+        className="text-xs"
+        onClick={() =>
+          trackEvent(CONVERSIONS.consultationBooked, { source: "nav" })
+        }
+      >
+        {CTA.nav}
+      </Button>
+      <span
+        role="tooltip"
+        className={cn(
+          "pointer-events-none absolute left-1/2 top-full z-20 mt-3 w-max max-w-[15rem] -translate-x-1/2 rounded-lg px-3 py-2 text-center font-body text-xs shadow-[0_8px_24px_rgba(12,30,46,0.18)] transition-all duration-200",
+          "translate-y-1 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100",
+          light ? "bg-white text-oxford" : "bg-oxford text-white"
+        )}
+      >
+        {CTA.navTooltip}
+      </span>
+    </div>
+  );
+}
 
 function isSectionDark(el: Element): boolean {
   const cls = el.className;
@@ -368,15 +404,9 @@ export function Nav() {
           })}
         </div>
 
-        {/* Desktop CTA */}
+        {/* Desktop CTA + tooltip (task 2.5) */}
         <div className="hidden lg:block">
-          <Button
-            variant={light ? "cta" : "primary"}
-            href="/contact"
-            className="text-xs"
-          >
-            Get a Consultation
-          </Button>
+          <NavCta light={light} />
         </div>
 
         {/* Mobile Menu Button */}
@@ -414,10 +444,21 @@ export function Nav() {
         </button>
       </nav>
 
-      {/* Mobile Menu Overlay — GSAP clip-path reveal */}
+      {/*
+        Mobile Menu Overlay — GSAP clip-path reveal.
+
+        The clip-path only hides the menu visually; without `inert` the links
+        stay in the tab order and a keyboard user tabs through invisible menu
+        items on every page (task 2.4). `inert` also removes them from the
+        accessibility tree, so aria-hidden isn't needed alongside it.
+      */}
       <div
         ref={overlayRef}
-        className="fixed inset-0 top-0 z-40 bg-oxford backdrop-blur-xl lg:hidden"
+        inert={!mobileOpen}
+        className={cn(
+          "fixed inset-0 top-0 z-40 bg-oxford backdrop-blur-xl lg:hidden",
+          !mobileOpen && "pointer-events-none"
+        )}
         style={{ clipPath: "circle(0% at 95% 3%)" }}
       >
         <div ref={menuItemsRef} className="flex h-full flex-col items-center justify-center gap-6">
@@ -466,10 +507,21 @@ export function Nav() {
               </div>
             );
           })}
-          <div className="mt-4" data-menu-item>
-            <Button variant="cta" href="/contact">
-              Get a Consultation
+          <div className="mt-4 flex flex-col items-center gap-3" data-menu-item>
+            <Button
+              variant="cta"
+              href="/contact"
+              onClick={() =>
+                trackEvent(CONVERSIONS.consultationBooked, { source: "mobile_nav" })
+              }
+            >
+              {CTA.nav}
             </Button>
+            {/*
+              No hover on mobile, so the tooltip copy ships as static microcopy
+              here and on the Contact page (task 2.5).
+            */}
+            <p className="font-body text-xs text-platinum/70">{CTA.navTooltip}</p>
           </div>
         </div>
       </div>

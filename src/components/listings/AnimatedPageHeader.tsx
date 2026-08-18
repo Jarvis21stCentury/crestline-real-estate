@@ -94,7 +94,13 @@ export function AnimatedPageHeader({
           className="max-w-2xl font-bebas text-5xl leading-none text-platinum sm:text-6xl md:text-7xl lg:text-8xl"
           style={{ viewTransitionName: "page-title" }}
         >
-          <span data-ph-line1 className="block">{titleLine1}</span>
+          {/*
+            The `{" "}` between these two block spans is load-bearing (task 2.1).
+            Block elements concatenate with no whitespace in textContent, so
+            without it the H1 reads "CommercialReal Estate" to crawlers and
+            screen readers while looking correct on screen.
+          */}
+          <span data-ph-line1 className="block">{titleLine1}</span>{" "}
           <span
             data-ph-line2
             className={`block text-platinum/65${titleLine2Italic ? " font-cormorant italic" : ""}`}

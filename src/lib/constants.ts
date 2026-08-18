@@ -1,16 +1,52 @@
 export const SITE = {
-  name: "Raza Khan | The Khan Group",
-  tagline: "Dallas-Fort Worth Real Estate. Residential. Commercial. Land.",
+  name: "The Khan Group",
+  // TODO (Raza owes — Appendix A #3): swap in the purchased production domain,
+  // then add it in Vercel > Settings > Domains and verify in Search Console.
+  url: "https://thekhangroup.com",
+  tagline: "Your Deal. Our Expertise.",
+  // Semantic H1 for the homepage (Appendix B, approved copy — do not reword).
+  h1: "Dallas-Fort Worth Real Estate Group | Residential, Commercial, Land & Investment",
   description:
-    "Licensed Texas Real Estate Broker serving the Dallas-Fort Worth metroplex. Residential, commercial, investment, and land transactions with broker-level judgment on every deal.",
+    "Broker-led real estate team serving the Dallas-Fort Worth metroplex. Residential, commercial, land, and investment transactions under JPAR® Real Estate.",
   market: "Dallas-Fort Worth Metroplex",
   phone: "214-986-7461",
   email: "razakhan@jpar.net",
   address: "5045 Lorimar Dr, Ste 180, Plano, TX 75093",
+  addressParts: {
+    street: "5045 Lorimar Dr, Ste 180",
+    city: "Plano",
+    region: "TX",
+    postalCode: "75093",
+    country: "US",
+  },
   officePhone: "972-836-9295",
   license: "0705251",
   brokerage: "JPAR® - Dallas/Fort Worth",
+  parentOrganization: "JP Piccinini Real Estate Services, LLC (JPAR®)",
+  counties: ["Collin County", "Dallas County", "Denton County", "Tarrant County"],
 };
+
+/**
+ * TREC §531.20 requires both links on the homepage of a broker/team site,
+ * readily noticeable and at a minimum 10-point font. Rendered in the Footer,
+ * which appears on every page — see components/layout/Footer.tsx.
+ */
+export const TREC_LINKS = [
+  {
+    label: "Texas Real Estate Commission Information About Brokerage Services",
+    // TODO (Raza owes — Appendix A #2): drop JPAR's completed IABS PDF in at
+    // public/documents/IABS.pdf, same filename — no code change needed.
+    // Everything we know (Raza's name, licence #0705251, JPAR, office, phone,
+    // email) is already in the site; the only fields we cannot source are
+    // JPAR's firm licence number and its designated broker, which is why this
+    // has to be JPAR's own form rather than one we generate.
+    href: "/documents/IABS.pdf",
+  },
+  {
+    label: "Texas Real Estate Commission Consumer Protection Notice",
+    href: "https://www.trec.texas.gov/forms/consumer-protection-notice",
+  },
+];
 
 export const AGENT = {
   firstName: "Raza",
@@ -53,67 +89,92 @@ export function isNavGroup(item: NavItem): item is NavGroup {
   return "links" in item;
 }
 
+// "AI Advisor" was removed from the top nav in task 4.2 — Ask TKG is reached
+// through the persistent bottom-right launcher instead, with /chat remaining as
+// the full-page version of the same assistant.
 export const NAV_LINKS: NavItem[] = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
   {
     label: "Services",
     links: [
-      { label: "Commercial", href: "/commercial" },
       { label: "Residential", href: "/residential" },
+      { label: "Commercial", href: "/commercial" },
       { label: "Land", href: "/land" },
       { label: "Investment", href: "/investment" },
     ],
   },
-  { label: "AI Advisor", href: "/chat" },
   { label: "Tools", href: "/tools" },
   { label: "Contact", href: "/contact" },
 ];
+
+/** Approved CTA copy (Appendix B) — keep these strings verbatim. */
+export const CTA = {
+  nav: "Book a Consultation",
+  navTooltip: "Complimentary 30-minute consultation",
+  contact: "Schedule Your Complimentary Consultation",
+  contactMicrocopy: "Complimentary 30-minute consultation · no obligation",
+};
 
 export const NAV_LINKS_FLAT: NavLink[] = NAV_LINKS.flatMap((item) =>
   isNavGroup(item) ? item.links : [item]
 );
 
+/**
+ * Hero stat wall v2 (task 3.1). The sub-labels are the accuracy mechanism —
+ * two of these belong to Raza individually, not the team, and a team site must
+ * not present individual awards as group awards. Do not drop the sub-labels,
+ * and do not reintroduce a review-count stat.
+ */
 export const STATS = [
-  { value: "$50M+", label: "Closed in North Texas" },
-  { value: "9+", label: "Years of Experience" },
-  { value: "2x", label: "Circle of Excellence" },
-  { value: "18+", label: "Five-Star Reviews" },
+  { value: "$50M+", label: "Closed Across Dallas-Fort Worth", sublabel: null },
+  { value: "14+", label: "Combined Years of Industry Experience", sublabel: null },
+  {
+    value: "Top 3 of 3,700+",
+    label: "Agents",
+    sublabel: "Team Lead · JPAR Agent of the Year Finalist",
+  },
+  {
+    value: "2×",
+    label: "Circle of Excellence Awards",
+    sublabel: "Earned by Team Leadership · 2021 & 2022",
+  },
 ];
 
+/**
+ * The single services taxonomy (task 2.4). These four titles must match the
+ * Services nav group and the homepage H1 exactly. The homepage previously
+ * presented this concept twice with near-identical copy; there is now one
+ * section, rendered by components/home/ServicesSection.tsx.
+ */
 export const SERVICES = [
   {
-    title: "Residential Sales & Buying",
-    description:
-      "Full-service buyer and seller representation across DFW. Broker-level pricing, negotiation, and market analysis at every price point.",
+    title: "Residential",
+    href: "/residential",
+    description: "Buyer and seller representation at every price point across DFW.",
+    proof: "PSA-certified pricing built on comparable sales, not estimates.",
     image: "/images/residential.jpg",
   },
   {
-    title: "Commercial Real Estate",
-    description:
-      "Retail, office, and industrial acquisitions backed by CCIM Institute credentials and deep North Texas market knowledge.",
+    title: "Commercial",
+    href: "/commercial",
+    description: "Retail, office, and industrial acquisition and leasing.",
+    proof: "CCIM Institute underwriting on every commercial deal.",
+    image: "/images/commercial.jpg",
   },
   {
     title: "Land & Development",
-    description:
-      "Transitional land, raw land, and subdivision development. Realtors Land Institute (RLI) credentials for rigorous site analysis.",
+    href: "/land",
+    description: "Raw land, transitional parcels, and subdivision-ready sites.",
+    proof: "Realtors Land Institute credentials for site and feasibility analysis.",
     image: "/images/city-aerial.jpg",
   },
   {
-    title: "Investment Advisory",
-    description:
-      "Cap rate analysis, rental projections, and 1031 exchange coordination for investors and developers building DFW portfolios.",
-  },
-  {
-    title: "Pricing Strategy & Valuation",
-    description:
-      "PSA-certified pricing using real comparable sales data. Competitive positioning and market timing on every listing.",
+    title: "Investment",
+    href: "/investment",
+    description: "Rental portfolios, commercial holdings, and 1031 exchanges.",
+    proof: "Cap rate and cash flow modeling before you write an offer.",
     image: "/images/office-interior.jpg",
-  },
-  {
-    title: "Negotiation & Closing",
-    description:
-      "RENE-designated negotiator. Structured discipline from first offer to final close — protecting your interests at every step.",
   },
 ];
 
@@ -381,6 +442,16 @@ export const INVESTMENT_PAST_WORK: PastWorkItem[] = [
   },
 ];
 
+/**
+ * NOT RENDERED ANYWHERE — deliberately (task 3.4).
+ *
+ * Restyling review text as first-party content misrepresents its source, and
+ * most of these lack the attribution FTC review rules require (first name, last
+ * initial, city) plus written permission from the reviewer. Reviews now come
+ * from live platform embeds instead, where the platform's own branding is the
+ * verification. Kept only as a reference of which clients have already spoken
+ * publicly; do not render without permission on file and full attribution.
+ */
 export const TESTIMONIALS = [
   {
     quote:
@@ -438,67 +509,166 @@ export const TESTIMONIALS = [
   },
 ];
 
+/**
+ * Homepage FAQ (task 3.5). This is pre-approved DRAFT COPY from the review doc —
+ * do not reword. The FAQPage JSON-LD in components/seo/StructuredData.tsx is
+ * generated from this same array so on-page text and schema can never drift.
+ */
 export const FAQ_ITEMS = [
   {
-    question: "What types of real estate does Raza specialize in?",
+    question: "Do you handle both residential and commercial real estate?",
     answer:
-      "Residential sales and buying, commercial real estate, land and subdivision development, and investment properties — all backed by CCIM Institute and Realtors Land Institute credentials.",
+      "Yes. The Khan Group is a full-service team covering residential, commercial, land, and investment transactions across the Dallas-Fort Worth metroplex, led by a licensed Texas broker.",
   },
   {
-    question: "What areas does The Khan Group serve?",
+    question: "What areas do you serve?",
     answer:
-      "Based in Plano, Raza covers all of DFW — Collin, Denton, Dallas, and Tarrant counties. Commercial and land representation extends into Kaufman, Rockwall, and surrounding submarkets.",
+      "The entire DFW metroplex, with deep experience across Collin, Dallas, Denton, and Tarrant counties, including Plano, Frisco, Prosper, Allen, McKinney, The Colony, Dallas, and Fort Worth.",
   },
   {
-    question: "How is a licensed broker different from a typical agent?",
+    question: "What makes The Khan Group different?",
     answer:
-      "As a Texas Real Estate Broker (License #0705251), Raza operates at the highest licensure level in Texas — with deeper accountability, financial modeling capability, and institutional analytical frameworks applied to every deal.",
+      "Broker-led representation, multi-asset capability under one team, and modern tools like Ask TKG, our 24/7 AI concierge.",
   },
   {
-    question: "What credentials does Raza hold?",
+    question: "Do you work with first-time homebuyers?",
     answer:
-      "CCIM Institute, Realtors Land Institute (RLI), Real Estate Negotiation Expert (RENE), and Certified Pricing Strategy Advisor (PSA). JPAR Agent of the Year finalist 2023 — top 3 of 3,700+ agents. Circle of Excellence 2021 & 2022.",
+      "Yes. First-time buyer representation is a core residential service, from financing preparation through closing.",
   },
   {
-    question: "Does Raza help with both buying and selling?",
+    question: "Can you help with land or development deals?",
     answer:
-      "Yes. PSA-certified pricing for sellers, RENE-backed negotiation for buyers. Full-service representation from first showing to final close.",
+      "Yes, including raw land acquisition, feasibility, and development consulting across North Texas.",
   },
   {
-    question: "How do I get started?",
+    question: "Do you assist real estate investors?",
     answer:
-      "Call or text 214-986-7461, email razakhan@jpar.net, or use the contact form. Raza responds the same day.",
+      "Yes, from single-property rentals to commercial and portfolio strategies.",
+  },
+  {
+    question: "How do consultations work?",
+    answer:
+      "Every engagement starts with a complimentary 30-minute consultation, in person or virtual. Book through the site or ask Ask TKG to set it up.",
+  },
+  {
+    question: "Is The Khan Group part of a brokerage?",
+    answer:
+      "Yes. The Khan Group operates under JPAR® Real Estate, with all Texas license and disclosure information in the site footer.",
   },
 ];
 
-export const TEAM = [
+/**
+ * About-page bio cards (Phase 5). Every card carries a credential, proof, and a
+ * clear scope. Asset-type chips read as focus, never as limitation — do not add
+ * qualifiers like "in training".
+ *
+ * Fields flagged `placeholder: true` are content Raza still owes (Appendix A
+ * #7 and #8). They render with a visible "Awaiting content" marker so nothing
+ * fabricated ships; drop the flag once the real list arrives.
+ */
+export interface TeamMember {
+  name: string;
+  title: string;
+  photo: string | null;
+  license: string | null;
+  designations: string[];
+  practiceAreas: { items: string[]; placeholder: boolean };
+  additionalServices: { items: string[]; placeholder: boolean };
+  assetTypes: string[];
+  bio: string;
+  bioPlaceholder?: boolean;
+}
+
+export const TEAM: TeamMember[] = [
   {
     name: "Raza Khan",
-    title: "Licensed Broker | The Khan Group",
+    title: "Broker, Team Lead",
     photo: AGENT.photo,
-    bio: "Nine years of experience across residential, commercial, land, and investment transactions in the Dallas-Fort Worth metroplex. Over $50M closed in North Texas. JPAR Agent of the Year finalist 2023. Circle of Excellence 2021 & 2022. Languages: English, Hindi, Urdu.",
-    specialties: [
-      "Residential Sales",
-      "Commercial Real Estate",
-      "Land & Development",
-      "Investment Advisory",
+    license: "0705251",
+    designations: [
+      "CCIM Institute",
+      "REALTORS Land Institute",
+      "RENE",
+      "PSA",
     ],
-    credentials: [
-      "Licensed Texas Real Estate Broker, #0705251",
-      "CCIM Institute — Advanced Credentials",
-      "Realtors Land Institute (RLI)",
-      "RENE — Real Estate Negotiation Expert",
-      "PSA — Certified Pricing Strategy Advisor",
-    ],
+    practiceAreas: {
+      // TODO (Raza owes — Appendix A #7): confirm the 3–5 lead specialties.
+      placeholder: true,
+      items: [
+        "Commercial acquisition and leasing",
+        "Land and development",
+        "Investment and 1031 exchange",
+        "Residential buyer and seller representation",
+      ],
+    },
+    additionalServices: {
+      // TODO (Raza owes — Appendix A #7): confirm extended capability list.
+      placeholder: true,
+      items: [
+        "Pricing strategy and valuation",
+        "Negotiation and closing coordination",
+        "Portfolio and repositioning strategy",
+      ],
+    },
+    assetTypes: ["Residential", "Commercial", "Land", "Investment"],
+    bio: "Raza Khan is a licensed Texas Real Estate Broker and the team lead of The Khan Group at JPAR® Real Estate. He has spent nine years on residential, commercial, land, and investment transactions across the Dallas-Fort Worth metroplex, with more than $50M closed in North Texas. His commercial and land credentials, from the CCIM Institute and the REALTORS Land Institute, shape how he prices and negotiates residential deals too. He was a JPAR Agent of the Year finalist in 2023, top 3 of 3,700+ agents. He works with clients in English, Hindi, and Urdu.",
   },
   {
     name: "Arsalan Memon",
-    title: "Realtor | The Khan Group",
+    // TODO (Raza owes — Appendix A #8): Arsalan's title, bio, headshot, license number.
+    title: "Realtor",
     photo: null,
-    bio: "Realtor with The Khan Group, working alongside Raza Khan to serve buyers and sellers across the Dallas-Fort Worth metroplex.",
-    specialties: [] as string[],
-    credentials: [] as string[],
+    license: null,
+    designations: [],
+    practiceAreas: { placeholder: true, items: [] },
+    additionalServices: { placeholder: true, items: [] },
+    assetTypes: ["Residential"],
+    bio: "Arsalan Memon works alongside Raza Khan on residential buyer and seller representation across the Dallas-Fort Worth metroplex.",
+    bioPlaceholder: true,
   },
+];
+
+/**
+ * Featured closed transactions (task 3.3). "Every asset class" is a claim;
+ * closed deals across classes are the proof.
+ *
+ * TODO (Raza owes — Appendix A #4): replace with the real deal list (city,
+ * asset type, outcome, photo). Never invent or dramatize an outcome — the
+ * strip renders an "awaiting deal list" state while this stays empty.
+ */
+export interface FeaturedTransaction {
+  city: string;
+  assetType: "Residential" | "Commercial" | "Land" | "Investment";
+  outcome: string;
+  image: string;
+}
+
+export const FEATURED_TRANSACTIONS: FeaturedTransaction[] = [];
+
+/**
+ * Live review sources (task 3.4). The platform's own logo is the verification —
+ * we never apply our own "verified" mark, and we never restyle copied review
+ * text as first-party content.
+ *
+ * TODO (Raza owes — Appendix A #5): profile URLs for Google Business, Zillow,
+ * and Realtor.com, plus the widget embed (Elfsight / Trustindex / native).
+ */
+export const REVIEW_PROFILES: { platform: string; url: string | null }[] = [
+  { platform: "Google Business", url: null },
+  { platform: "Zillow", url: null },
+  { platform: "Realtor.com", url: null },
+];
+
+/**
+ * Served cities rendered as real HTML text (task 3.6) — search engines can't
+ * read map pins, so the ranking value lives in this list. These become links to
+ * city pages in a later phase.
+ *
+ * TODO (Raza owes — Appendix A #6): confirm the final city list.
+ */
+export const SERVED_CITIES = [
+  "Plano", "Frisco", "Prosper", "Allen", "McKinney", "Celina", "The Colony",
+  "Little Elm", "Wylie", "Fairview", "Lucas", "Dallas", "Fort Worth", "Southlake",
 ];
 
 export const VALUES = [
@@ -515,12 +685,12 @@ export const VALUES = [
   {
     title: "Client-First Execution",
     description:
-      "18+ five-star reviews reflect one consistent truth: Raza acts in his clients' best interest from first showing to final close, every time.",
+      "We act in the client's interest from first showing to final close. Read the reviews on Google, Zillow, and Realtor.com and judge for yourself.",
   },
   {
-    title: "North Texas Mastery",
+    title: "North Texas Ground Game",
     description:
-      "Nine years of boots-on-the-ground experience across Collin, Denton, Dallas, and Tarrant counties. Every submarket. Every cycle. Every nuance.",
+      "Work across Collin, Denton, Dallas, and Tarrant counties, in every price band and through more than one market cycle.",
   },
 ];
 

@@ -13,15 +13,29 @@ import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvide
 import { CustomCursor } from "@/components/ui/CustomCursor";
 import { ScrollProgress } from "@/components/ui/ScrollProgress";
 import { Preloader } from "@/components/ui/Preloader";
+import { OrganizationSchema } from "@/components/seo/StructuredData";
+import { AskTkgLauncher } from "@/components/chat/AskTkgLauncher";
+import { Analytics } from "@/components/analytics/Analytics";
 import { SITE } from "@/lib/constants";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE.url),
   title: {
-    default: SITE.name,
+    default: `Dallas-Fort Worth Real Estate Group | ${SITE.name}`,
     template: `%s | ${SITE.name}`,
   },
   description: SITE.description,
+  alternates: { canonical: "/" },
+
+  // ⚠️ REMOVE AT LAUNCH ⚠️ (task 1.4)
+  //
+  // Blocks search engines from indexing the staging vercel.app URL. If Google
+  // indexes staging, launch inherits duplicate-content problems and stale
+  // results. Deleting this block is a launch-checklist item — see
+  // LAUNCH-CHECKLIST.md. Verify afterwards that View Source no longer shows
+  // <meta name="robots" content="noindex, nofollow">.
+  robots: { index: false, follow: false },
 };
 
 // Injected at runtime (not via globals.css) because Turbopack's CSS parser
@@ -71,6 +85,7 @@ export default function RootLayout({
     >
       <head>
         <style dangerouslySetInnerHTML={{ __html: VIEW_TRANSITION_TYPE_CSS }} />
+        <OrganizationSchema />
       </head>
       <body className="flex min-h-full flex-col">
         <Preloader />
@@ -84,7 +99,9 @@ export default function RootLayout({
           <div className="relative z-0">
             <Footer />
           </div>
+          <AskTkgLauncher />
         </SmoothScrollProvider>
+        <Analytics />
       </body>
     </html>
   );

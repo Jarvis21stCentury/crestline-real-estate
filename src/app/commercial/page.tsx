@@ -8,9 +8,10 @@ import { CTASection } from "@/components/home/CTASection";
 import { COMMERCIAL_OFFERINGS, COMMERCIAL_PROCESS, COMMERCIAL_PAST_WORK } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "Commercial",
+  title: { absolute: "Commercial Real Estate in Dallas-Fort Worth | The Khan Group" },
   description:
-    "Commercial real estate services in Dallas-Fort Worth. Raza Khan — CCIM Institute credentials.",
+    "Retail, office, industrial, and commercial lease representation across Dallas-Fort Worth, backed by CCIM Institute underwriting on every deal.",
+  alternates: { canonical: "/commercial" },
 };
 
 export default function CommercialPage() {

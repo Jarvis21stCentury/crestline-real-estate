@@ -6,9 +6,10 @@ import { ContactForm } from "@/components/contact/ContactForm";
 import { SITE } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "Contact",
+  title: { absolute: "Contact The Khan Group | DFW Real Estate" },
   description:
-    "Get in touch with Raza Khan — Licensed Texas Real Estate Broker serving the Dallas-Fort Worth metroplex.",
+    "Reach The Khan Group in Plano for Dallas-Fort Worth real estate. Call, email, or book a complimentary 30-minute consultation with no obligation.",
+  alternates: { canonical: "/contact" },
 };
 
 export default function ContactPage() {
@@ -21,7 +22,7 @@ export default function ContactPage() {
           <div className="grid gap-12 lg:grid-cols-5">
             <ScrollReveal animation="slide-left" className="lg:col-span-3">
               <h2 className="mb-8 font-cormorant text-2xl text-oxford">
-                Send Raza a Message
+                Send the Team a Message
               </h2>
               <ContactForm />
             </ScrollReveal>

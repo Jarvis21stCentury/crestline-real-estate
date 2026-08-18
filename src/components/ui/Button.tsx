@@ -254,28 +254,26 @@ export function Button({
         </span>
       )}
 
-      {/* Layer 4: Per-letter rolling text */}
+      {/*
+        Layer 4: Per-letter rolling text.
+
+        Each letter appears in the DOM exactly ONCE. The rolling "back face" is
+        a ::after pseudo-element fed by data-char (see .btn-letter in
+        globals.css), so screen readers, text selection, and crawlers all see
+        clean text. Rendering the letter a second time here would resurrect the
+        "GGeett aa CCoonnssuullttaattiioonn" bug (task 1.2).
+      */}
       <span className="relative z-[3] flex items-center">
         {letters ? (
           letters.map((char, i) => (
             <span
               key={i}
-              className="relative inline-block overflow-hidden"
-              style={{ perspective: "600px" }}
+              data-char={char === " " ? " " : char}
+              className="btn-letter"
+              style={{ perspective: "600px", transitionDelay: `${i * 30}ms` }}
             >
-              {/* Front */}
               <span
                 className="block transition-all duration-700 [backface-visibility:hidden] [transform-origin:center_bottom] group-hover:[transform:rotateX(-90deg)] group-hover:opacity-0"
-                style={{
-                  transitionTimingFunction: smoothEase,
-                  transitionDelay: `${i * 30}ms`,
-                }}
-              >
-                {char === " " ? " " : char}
-              </span>
-              {/* Back */}
-              <span
-                className="absolute inset-0 flex items-center justify-center opacity-0 transition-all duration-700 [backface-visibility:hidden] [transform-origin:center_top] [transform:rotateX(90deg)] group-hover:[transform:rotateX(0deg)] group-hover:opacity-100"
                 style={{
                   transitionTimingFunction: smoothEase,
                   transitionDelay: `${i * 30}ms`,
@@ -286,20 +284,9 @@ export function Button({
             </span>
           ))
         ) : (
-          <span className="relative inline-block overflow-hidden" style={{ perspective: "600px" }}>
-            <span
-              className="block transition-all duration-700 [backface-visibility:hidden] [transform-origin:center_bottom] group-hover:[transform:rotateX(-90deg)] group-hover:opacity-0"
-              style={{ transitionTimingFunction: smoothEase }}
-            >
-              {children}
-            </span>
-            <span
-              className="absolute inset-0 flex items-center justify-center opacity-0 transition-all duration-700 [backface-visibility:hidden] [transform-origin:center_top] [transform:rotateX(90deg)] group-hover:[transform:rotateX(0deg)] group-hover:opacity-100"
-              style={{ transitionTimingFunction: smoothEase }}
-            >
-              {children}
-            </span>
-          </span>
+          // Non-string children can't be split per letter, so they render
+          // plainly — no roll, but also no duplicated text.
+          <span className="inline-block">{children}</span>
         )}
       </span>
 

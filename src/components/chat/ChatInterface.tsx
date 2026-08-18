@@ -10,7 +10,14 @@ import {
 import { useGSAP } from "@gsap/react";
 import { gsap, SplitText } from "@/lib/gsap-init";
 import { cn } from "@/lib/utils";
-import { getResponse, getWelcomeOptions, type ChatOption } from "@/lib/chatbot";
+import {
+  getResponse,
+  getWelcomeOptions,
+  DISCLAIMER,
+  HEADER_TAGLINE,
+  type ChatOption,
+} from "@/lib/chatbot";
+import { CONVERSIONS, trackEvent } from "@/lib/analytics";
 import { GenerativeScene } from "./GenerativeScene";
 import { StreamingText } from "./StreamingText";
 import { ParticleOrbitLoader } from "./ParticleOrbitLoader";
@@ -213,11 +220,17 @@ function GlowInputBar({
 // Main Chat Interface
 // ---------------------------------------------------------------------------
 
-export function ChatInterface() {
+/**
+ * @param compact Rendered inside the persistent Ask TKG launcher panel rather
+ *   than the full /chat page. Skips the WebGL welcome scene (it would pull
+ *   three.js onto every page) and tightens the welcome spacing.
+ */
+export function ChatInterface({ compact = false }: { compact?: boolean } = {}) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const exchangeCountRef = useRef(0);
   const welcomeRef = useRef<HTMLDivElement>(null);
   const welcomeHeadingRef = useRef<HTMLHeadingElement>(null);
   const welcomeEyebrowRef = useRef<HTMLParagraphElement>(null);
@@ -314,11 +327,22 @@ export function ChatInterface() {
 
   function sendMessage(text: string) {
     const userMessage: Message = { role: "user", content: text };
+    // Counts visitor turns, including this one — drives the lead-capture nudge
+    // in getResponse (Phase 4 guardrail 4).
+    const exchangeCount = exchangeCountRef.current + 1;
+    exchangeCountRef.current = exchangeCount;
+
     setMessages((prev) => [...prev, userMessage]);
     setIsTyping(true);
 
     setTimeout(() => {
-      const response = getResponse(text);
+      const response = getResponse(text, exchangeCount);
+      if (response.leadCapture) {
+        trackEvent(CONVERSIONS.askTkgLead, {
+          surface: "ask_tkg",
+          handoff: Boolean(response.handoff),
+        });
+      }
       simulateStreaming(response.text, response.options);
     }, 300 + Math.random() * 300);
   }
@@ -348,7 +372,7 @@ export function ChatInterface() {
   return (
     <div className="flex h-full flex-col">
       <div className="relative flex-1 overflow-y-auto" data-lenis-prevent>
-        {!hasMessages && (
+        {!hasMessages && !compact && (
           <div className="absolute inset-0 z-0">
             <Suspense fallback={null}>
               <GenerativeScene />
@@ -361,18 +385,19 @@ export function ChatInterface() {
           <div className="mx-auto max-w-3xl space-y-6">
             {/* Welcome State — GSAP animated */}
             {!hasMessages && (
-              <div ref={welcomeRef} className="flex flex-col items-center justify-end pb-12 pt-[40vh] text-center">
+              <div ref={welcomeRef} className={cn("flex flex-col items-center justify-end text-center", compact ? "pb-6 pt-4" : "pb-12 pt-[40vh]")}>
                 <div>
-                  <p ref={welcomeEyebrowRef} className="font-bebas text-xs uppercase tracking-[0.2em] text-oxford/50">
-                    AI-Powered Advisory
+                  <p ref={welcomeEyebrowRef} className="font-bebas text-xs uppercase tracking-[0.2em] text-oxford/60">
+                    {HEADER_TAGLINE}
                   </p>
-                  <h2 ref={welcomeHeadingRef} className="mt-3 text-3xl text-oxford sm:text-4xl md:text-5xl">
+                  <h2 ref={welcomeHeadingRef} className={cn("mt-3 text-oxford", compact ? "text-2xl" : "text-3xl sm:text-4xl md:text-5xl")}>
                     <span className="font-cormorant">Ask </span>
-                    <span className="font-bebas">CRESTLINE.</span>
+                    <span className="font-bebas">TKG.</span>
                   </h2>
                   <p ref={welcomeDescRef} className="mx-auto mt-4 max-w-md font-body text-sm text-oxford/65">
-                    Get instant answers about our services, team, market
-                    insights, and the real estate process.
+                    Ask about our services, the areas we cover, how the process
+                    works, or book a consultation. Anything about your own deal
+                    goes to the team.
                   </p>
                 </div>
 
@@ -396,7 +421,7 @@ export function ChatInterface() {
                 <div className={cn("flex", message.role === "user" ? "justify-end" : "justify-start")}>
                   {message.role === "assistant" && (
                     <div className="mr-3 mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-oxford">
-                      <span className="font-cormorant text-xs font-bold text-white">C</span>
+                      <span className="font-cormorant text-xs font-bold text-white">T</span>
                     </div>
                   )}
                   <div
@@ -439,7 +464,7 @@ export function ChatInterface() {
               <AnimatedMessage role="assistant">
                 <div className="flex items-start gap-3">
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-oxford">
-                    <span className="font-cormorant text-xs font-bold text-white">C</span>
+                    <span className="font-cormorant text-xs font-bold text-white">T</span>
                   </div>
                   <div className="flex flex-col items-center gap-2 rounded-2xl bg-bone px-5 py-3.5">
                     <ParticleOrbitLoader size={80} />
@@ -461,8 +486,15 @@ export function ChatInterface() {
           onSubmit={handleSubmit}
           onKeyDown={handleKeyDown}
           disabled={isTyping}
-          placeholder="Ask anything..."
+          placeholder="Ask about services, areas, or booking..."
         />
+        {/*
+          Phase 4 guardrail 5: this disclaimer is always visible. Do not move it
+          behind a toggle, a tooltip, or an "info" icon.
+        */}
+        <p className="mx-auto mt-3 max-w-2xl text-center font-body text-[11px] leading-relaxed text-oxford/60">
+          {DISCLAIMER}
+        </p>
       </div>
     </div>
   );

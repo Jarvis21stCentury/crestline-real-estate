@@ -4,8 +4,12 @@ import { useRef, useEffect } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap, ScrollTrigger, SplitText } from "@/lib/gsap-init";
 import { Button } from "@/components/ui/Button";
+import { SITE, STATS, CTA } from "@/lib/constants";
+import { CONVERSIONS, trackEvent } from "@/lib/analytics";
 
-// ── Color stops — derived from Mediterranean coastal villa video ───────────
+const POSTER = "/images/hero-poster.webp";
+
+// ── Color stops — derived from the hero video ──────────────────────────────
 
 type Stop = { p: number; r: number; g: number; b: number; a?: number };
 
@@ -50,6 +54,49 @@ function sample(stops: Stop[], p: number): Stop {
 
 // ─────────────────────────────────────────────────────────────────────────────
 
+const CREDENTIAL_WORDS = [
+  "CCIM", "INSTITUTE", "·", "REALTORS", "LAND", "INSTITUTE", "·", "RENE", "·", "PSA",
+];
+
+/** Hero stat wall v2 (task 3.1). Same markup in both motion modes. */
+function StatWall() {
+  return (
+    <div className="grid grid-cols-2 gap-x-8 gap-y-10 px-8 text-center md:grid-cols-4 md:gap-x-12">
+      {STATS.map(({ value, label, sublabel }) => (
+        <div key={label} data-stat className="flex flex-col items-center gap-2">
+          <span
+            className="font-bebas text-3xl leading-none tracking-tight sm:text-4xl md:text-5xl"
+            style={{ color: "var(--hero-accent, rgb(192,152,64))" }}
+          >
+            {value}
+          </span>
+          <span
+            className="font-body text-[10px] uppercase leading-snug tracking-[0.18em]"
+            style={{ color: "var(--hero-text, rgb(255,255,255))", opacity: 0.75 }}
+          >
+            {label}
+          </span>
+          {/*
+            Task 3.1: the sub-labels are the accuracy mechanism. Two of these
+            stats belong to Raza individually, not the team, and dropping the
+            sub-label turns an individual award into a group claim. Contrast is
+            deliberately kept at 0.6 rather than lower — see the Phase 6
+            accessibility pass.
+          */}
+          {sublabel && (
+            <span
+              className="max-w-[16rem] font-body text-[10px] leading-snug tracking-[0.08em]"
+              style={{ color: "var(--hero-text, rgb(255,255,255))", opacity: 0.6 }}
+            >
+              {sublabel}
+            </span>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function VideoHero() {
   const outerRef      = useRef<HTMLElement>(null);
   const videoRef      = useRef<HTMLVideoElement>(null);
@@ -57,12 +104,7 @@ export function VideoHero() {
   const panel1Ref     = useRef<HTMLDivElement>(null);
   const panel2Ref     = useRef<HTMLDivElement>(null);
   const panel3Ref     = useRef<HTMLDivElement>(null);
-  const panel3LRef    = useRef<HTMLDivElement>(null);
-  const panel3RRef    = useRef<HTMLDivElement>(null);
   const panel4Ref     = useRef<HTMLDivElement>(null);
-  const panel5Ref     = useRef<HTMLDivElement>(null);
-  const panel6Ref     = useRef<HTMLDivElement>(null);
-  const panel7Ref     = useRef<HTMLDivElement>(null);
   // holds SplitText instance for cleanup
   const splitRef      = useRef<{ revert: () => void } | null>(null);
 
@@ -75,6 +117,14 @@ export function VideoHero() {
     const outer = outerRef.current;
     if (!outer) return;
 
+    // Reduced motion (task 3.2): bail before touching anything. The markup is
+    // identical either way — the `motion-reduce:` classes below lay the panels
+    // out in normal flow and swap the video for the poster — so skipping the
+    // timeline is all that's needed. Crucially this keeps the H1 in the
+    // server-rendered HTML: a JS-gated hero variant would ship a homepage with
+    // no H1 at all to crawlers, which is exactly what task 2.1 is about.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
     // ── Initial states ──────────────────────────────────────────────────────
 
     // Panel 1 has its own immediate entrance — keep it separate from scroll set
@@ -82,38 +132,29 @@ export function VideoHero() {
 
     // All other panels start hidden (controlled by scroll)
     gsap.set(
-      [panel2Ref.current, panel3Ref.current,
-       panel4Ref.current, panel5Ref.current, panel6Ref.current,
-       panel7Ref.current],
+      [panel2Ref.current, panel3Ref.current, panel4Ref.current],
       { opacity: 0 }
     );
-
-    // Panel 3 columns: clip-path will reveal them
-    gsap.set(panel3LRef.current, { clipPath: "inset(0 100% 0 0)" });
-    gsap.set(panel3RRef.current, { clipPath: "inset(0 0 0 100%)" });
 
     // Child element initial states (scroll-driven panels)
     const p2Stats = panel2Ref.current?.querySelectorAll("[data-stat]");
     if (p2Stats?.length) gsap.set(p2Stats, { y: 50, opacity: 0 });
 
-    const p4Items = panel4Ref.current?.querySelectorAll("[data-service]");
-    if (p4Items?.length) gsap.set(p4Items, { scale: 0.8, filter: "blur(8px)", opacity: 0 });
+    const p3Words = panel3Ref.current?.querySelectorAll("[data-word]");
+    if (p3Words?.length) gsap.set(p3Words, { y: 15, opacity: 0 });
 
-    const p5Words = panel5Ref.current?.querySelectorAll("[data-word]");
-    if (p5Words?.length) gsap.set(p5Words, { y: 15, opacity: 0 });
-
-    const p7Btn = panel7Ref.current?.querySelector("[data-btn]");
-    if (p7Btn) gsap.set(p7Btn, { scale: 0.85 });
+    const p4Btn = panel4Ref.current?.querySelector("[data-btn]");
+    if (p4Btn) gsap.set(p4Btn, { scale: 0.85 });
 
     // ── Panel 1 ENTRANCE: plays immediately on mount, NOT scroll-driven ─────
-    // Split the headline into individual characters for a cinematic stagger.
-    const h1El  = panel1Ref.current?.querySelector<HTMLElement>("[data-p1-title]") ?? null;
-    const eyeEl = panel1Ref.current?.querySelector<HTMLElement>("[data-p1-eyebrow]") ?? null;
-    const subEl = panel1Ref.current?.querySelector<HTMLElement>("[data-p1-subtitle]") ?? null;
+    // Split the tagline into individual characters for a cinematic stagger.
+    const taglineEl = panel1Ref.current?.querySelector<HTMLElement>("[data-p1-title]") ?? null;
+    const eyeEl     = panel1Ref.current?.querySelector<HTMLElement>("[data-p1-eyebrow]") ?? null;
+    const subEl     = panel1Ref.current?.querySelector<HTMLElement>("[data-p1-subtitle]") ?? null;
 
     let p1Chars: Element[] = [];
-    if (h1El) {
-      const split = SplitText.create(h1El, { type: "chars" });
+    if (taglineEl) {
+      const split = SplitText.create(taglineEl, { type: "chars" });
       splitRef.current = split;
       p1Chars = split.chars;
       // Start chars hidden beneath with blur
@@ -124,30 +165,32 @@ export function VideoHero() {
     gsap.set(scrollHintRef.current, { opacity: 0, y: 8 });
 
     const enterTl = gsap.timeline({ delay: 0.08 });
-    // 1. Container lifts into view
     enterTl.to(panel1Ref.current,
       { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.5, ease: "power3.out" });
-    // 2. Eyebrow clip-path wipe (matches research pattern)
     enterTl.fromTo(eyeEl,
       { clipPath: "inset(0 100% 0 0)", opacity: 0 },
       { clipPath: "inset(0 0% 0 0)", opacity: 0.65, duration: 0.75, ease: "power2.out" },
       0.1);
-    // 3. Title chars stagger up + blur away (core Awwwards SplitText pattern)
     if (p1Chars.length) {
       enterTl.to(p1Chars,
         { opacity: 1, y: 0, filter: "blur(0px)", stagger: 0.022, duration: 1.0, ease: "power4.out" },
         0.15);
     }
-    // 4. Subtitle fades in
     enterTl.from(subEl,
       { opacity: 0, y: 10, filter: "blur(4px)", duration: 0.7, ease: "power3.out" },
       0.7);
-    // 5. Scroll hint appears last
     enterTl.to(scrollHintRef.current,
       { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" },
       1.1);
 
-    // ── Main timeline — scrub:2 for tape-like inertia ────────────────────────
+    // ── Main timeline ────────────────────────────────────────────────────────
+    //
+    // Four panels, down from seven. The old "Who We Serve" and "Services"
+    // panels said the same thing twice (task 2.4) and now live in one linked
+    // section below the hero; the anonymous "VERIFIED CLIENT" testimonial was
+    // removed outright (task 3.4). Section height dropped 700vh → 400vh to
+    // match — if you add a panel back, extend the height too or the panels
+    // will race past each other.
     const tl = gsap.timeline({
       scrollTrigger: {
         trigger: outer,
@@ -165,7 +208,7 @@ export function VideoHero() {
     tl.to(panel1Ref.current,
       { opacity: 0, y: -50, duration: 0.4, ease: "power2.in" }, 1.0);
 
-    // ── Panel 2 (1.0–2.9): stats cascade → drift → dissolve exit ────────────
+    // ── Panel 2 (1.0–2.9): stat wall cascade → drift → dissolve exit ────────
     tl.to(panel2Ref.current, { opacity: 1, duration: 0.05 }, 1.0);
     if (p2Stats?.length) {
       tl.to(p2Stats,
@@ -174,55 +217,55 @@ export function VideoHero() {
     tl.to(panel2Ref.current, { y: -8, ease: "sine.in", duration: 0.7 }, 1.8);
     tl.to(panel2Ref.current, { opacity: 0, duration: 0.4 }, 2.5);
 
-    // ── Panel 3 (2.5–4.1): column wipes → drift → dissolve exit ─────────────
+    // ── Panel 3 (2.5–4.1): credential words stagger → drift → dissolve exit ──
     tl.to(panel3Ref.current, { opacity: 1, duration: 0.05 }, 2.5);
-    tl.to(panel3LRef.current,
-      { clipPath: "inset(0 0% 0 0)", duration: 0.6, ease: "power2.out" }, 2.5);
-    tl.to(panel3RRef.current,
-      { clipPath: "inset(0 0 0 0%)", duration: 0.6, ease: "power2.out" }, 2.6);
-    tl.to(panel3Ref.current, { y: -8, ease: "sine.in", duration: 0.5 }, 3.2);
+    if (p3Words?.length) {
+      tl.to(p3Words,
+        { opacity: 1, y: 0, stagger: 0.05, duration: 0.3, ease: "power3.out" }, 2.5);
+    }
+    tl.to(panel3Ref.current, { y: -8, ease: "sine.in", duration: 0.45 }, 3.3);
     tl.to(panel3Ref.current, { opacity: 0, duration: 0.4 }, 3.7);
 
-    // ── Panel 4 (3.7–5.4): service items pop in → drift → dissolve exit ──────
-    tl.to(panel4Ref.current, { opacity: 1, duration: 0.05 }, 3.7);
-    if (p4Items?.length) {
-      tl.to(p4Items,
-        { scale: 1, opacity: 1, filter: "blur(0px)", stagger: 0.1, duration: 0.5, ease: "back.out(1.4)" },
-        3.7);
-    }
-    tl.to(panel4Ref.current, { y: -8, ease: "sine.in", duration: 0.6 }, 4.4);
-    tl.to(panel4Ref.current, { opacity: 0, duration: 0.4 }, 5.0);
-
-    // ── Panel 5 (5.0–6.6): credential words stagger → drift → dissolve exit ──
-    tl.to(panel5Ref.current, { opacity: 1, duration: 0.05 }, 5.0);
-    if (p5Words?.length) {
-      tl.to(p5Words,
-        { opacity: 1, y: 0, stagger: 0.05, duration: 0.3, ease: "power3.out" }, 5.0);
-    }
-    tl.to(panel5Ref.current, { y: -8, ease: "sine.in", duration: 0.45 }, 5.75);
-    tl.to(panel5Ref.current, { opacity: 0, duration: 0.4 }, 6.2);
-
-    // ── Panel 6 (6.2–8.2): elastic scale-in → drift → dissolve exit ──────────
-    tl.fromTo(panel6Ref.current,
-      { scale: 0.82, opacity: 0 },
-      { scale: 1, opacity: 1, duration: 0.9, ease: "elastic.out(1, 0.7)" },
-      6.2);
-    tl.to(panel6Ref.current, { y: -8, ease: "sine.in", duration: 0.7 }, 7.1);
-    tl.to(panel6Ref.current, { opacity: 0, duration: 0.4 }, 7.8);
-
-    // ── Panel 7 (7.8–10): CTA slide + elastic button → stays visible ─────────
-    tl.fromTo(panel7Ref.current,
+    // ── Panel 4 (3.7–end): CTA slide + elastic button → stays visible ────────
+    tl.fromTo(panel4Ref.current,
       { y: 40, opacity: 0 },
       { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" },
-      7.8);
-    if (p7Btn) {
-      tl.fromTo(p7Btn,
+      3.7);
+    if (p4Btn) {
+      tl.fromTo(p4Btn,
         { scale: 0.85 },
         { scale: 1, duration: 0.6, ease: "elastic.out(1, 0.75)" },
-        8.0);
+        3.9);
     }
 
-    // ── Video scrub + color interpolation ────────────────────────────────────
+    // ── Video buffering + iOS unlock ─────────────────────────────────────────
+    //
+    // preload="metadata" protects LCP but leaves the browser holding only the
+    // header. Promote it to full buffering once, off the critical path, so the
+    // scrub has frames to land on.
+    //
+    // iOS Safari additionally refuses to fetch media data without a user
+    // gesture, and ignores programmatic currentTime until it has some. The
+    // play()/pause() pair is the standard unlock; before a gesture it rejects,
+    // which is expected and harmless.
+    let primed = false;
+    const primeVideo = () => {
+      const vid = videoRef.current;
+      if (primed || !vid) return;
+      primed = true;
+      vid.preload = "auto";
+      vid.load();
+      vid.play().then(() => vid.pause()).catch(() => {});
+    };
+
+    const primeEvents = ["scroll", "pointerdown", "touchstart"] as const;
+    primeEvents.forEach((evt) =>
+      window.addEventListener(evt, primeVideo, { once: true, passive: true })
+    );
+    // Desktop visitors who haven't interacted yet still get a buffered video.
+    const primeTimer = window.setTimeout(primeVideo, 1200);
+
+    // ── Video scrub + color interpolation + CTA focusability ─────────────────
     ScrollTrigger.create({
       trigger: outer,
       start: "top top",
@@ -230,7 +273,19 @@ export function VideoHero() {
       onUpdate(self) {
         const p = self.progress;
         const vid = videoRef.current;
-        if (vid && vid.readyState >= 4 && vid.duration > 0) {
+        // HAVE_METADATA (1) is all a seek needs — duration is known and the
+        // browser will fetch the requested range. Requiring HAVE_ENOUGH_DATA (4)
+        // here deadlocks against preload="metadata": the browser stops after the
+        // header, readyState never climbs on its own, and the video sits frozen
+        // on its first frame forever. Skipping while `seeking` stops us queueing
+        // seeks faster than they can resolve.
+        if (
+          vid &&
+          !vid.seeking &&
+          vid.readyState >= 1 &&
+          Number.isFinite(vid.duration) &&
+          vid.duration > 0
+        ) {
           const target = p * vid.duration;
           if (Math.abs(vid.currentTime - target) > 0.04) {
             vid.currentTime = target;
@@ -242,33 +297,84 @@ export function VideoHero() {
         outer.style.setProperty("--hero-overlay", `rgba(${ov.r},${ov.g},${ov.b},${ov.a!.toFixed(3)})`);
         outer.style.setProperty("--hero-text",    `rgb(${tx.r},${tx.g},${tx.b})`);
         outer.style.setProperty("--hero-accent",  `rgb(${ac.r},${ac.g},${ac.b})`);
+
+        // The CTA panel holds the hero's only focusable control. While it's
+        // faded out it must stay out of the tab order, or Tab lands on an
+        // invisible button (task 2.4 — clean Tab order). Toggling the DOM
+        // property directly avoids a React state update on every scroll frame.
+        const cta = panel4Ref.current;
+        if (cta) cta.inert = p < 0.78;
       },
     });
 
+    return () => {
+      window.clearTimeout(primeTimer);
+      primeEvents.forEach((evt) => window.removeEventListener(evt, primeVideo));
+    };
   }, { scope: outerRef });
 
   return (
     <section
       ref={outerRef}
-      className="relative w-full"
-      style={{ height: "700vh" }}
+      // h-[400vh] drives the scroll-scrub; motion-reduce collapses it to a
+      // normal-flow section so there is no scroll hijack at all.
+      className="relative w-full h-[400vh] motion-reduce:h-auto"
     >
-      <div className="sticky top-0 h-screen w-full overflow-hidden" style={{ background: "#0C1E2E" }}>
+      <div
+        className="sticky top-0 h-screen w-full overflow-hidden motion-reduce:static motion-reduce:h-auto motion-reduce:space-y-20 motion-reduce:overflow-visible motion-reduce:py-32"
+        style={{ background: "#0C1E2E" }}
+      >
 
-        {/* Video — scrubbed frame-by-frame via currentTime */}
+        {/*
+          Task 3.2 — video hygiene.
+
+          muted + playsInline are what let iOS Safari render it inline at all.
+          There is deliberately no `autoplay` or `loop`: playback position is
+          driven frame-by-frame from scroll progress above, and autoplay would
+          fight the scrub. Raza signed off on that deviation.
+
+          preload="metadata" keeps the 9 MB file off the critical path so it
+          can't wreck LCP; the poster paints immediately in its place.
+
+          ⚠️ TODO before launch: compress public/video.mp4 (currently ~9 MB) to
+          under ~4 MB. Needs ffmpeg, which isn't available in this environment:
+            ffmpeg -i public/video.mp4 -vcodec libx264 -crf 30 -preset slow \
+                   -an -movflags +faststart public/video-compressed.mp4
+        */}
         <video
           ref={videoRef}
-          className="absolute inset-0 h-full w-full object-cover"
+          className="absolute inset-0 h-full w-full object-cover motion-reduce:hidden"
           style={{
             transform: "scale(1.15) translateZ(0)",
             WebkitBackfaceVisibility: "hidden",
             filter: "contrast(1.06) saturate(1.12)",
           }}
           src="/video.mp4"
+          poster={POSTER}
           muted
           playsInline
-          preload="auto"
+          preload="metadata"
           aria-hidden="true"
+          tabIndex={-1}
+        />
+
+        {/*
+          Reduced-motion stand-in for the video: the same poster frame, static.
+          Hidden from AT either way — it is decoration, and the panels carry the
+          meaning.
+        */}
+        {/*
+          Plain <img>, not next/image: this is the same already-optimised WebP
+          the <video> uses as its poster, and it is shown/hidden purely by the
+          `motion-reduce:` media query. next/image would generate a second set
+          of variants for a file the browser has usually already fetched.
+        */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={POSTER}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 hidden h-full w-full object-cover opacity-40 motion-reduce:block"
         />
 
         {/* Scroll-driven color overlay */}
@@ -283,10 +389,10 @@ export function VideoHero() {
           style={{ background: "radial-gradient(ellipse 80% 80% at 50% 50%, transparent 40%, rgba(0,0,0,0.45) 100%)" }}
         />
 
-        {/* ── Panel 1: Headline ──────────────────────────────────────────────── */}
+        {/* ── Panel 1: Tagline + semantic H1 ─────────────────────────────────── */}
         <div
           ref={panel1Ref}
-          className="absolute inset-0 z-30 flex flex-col items-center justify-center text-center pointer-events-none"
+          className="absolute inset-0 z-30 flex flex-col items-center justify-center px-6 text-center pointer-events-none motion-reduce:static motion-reduce:opacity-100 motion-reduce:py-8"
         >
           <p
             data-p1-eyebrow
@@ -295,162 +401,64 @@ export function VideoHero() {
           >
             Dallas · Fort Worth Metroplex
           </p>
-          <h1
+
+          {/*
+            Task 2.1 — the visual tagline is a <p>, not the H1.
+
+            The `{" "}` between the two spans is load-bearing: they're block
+            elements, so without it the DOM text reads "Your Deal.Our
+            Expertise." The second line is written in sentence case and
+            uppercased in CSS, so the text a crawler or screen reader sees is
+            exactly the approved copy: "Your Deal. Our Expertise."
+          */}
+          <p
             data-p1-title
-            className="text-5xl sm:text-6xl md:text-7xl lg:text-[5.5rem] xl:text-[6.5rem] leading-[0.88] tracking-tighter"
+            className="text-5xl leading-[0.88] tracking-tighter sm:text-6xl md:text-7xl lg:text-[5.5rem] xl:text-[6.5rem]"
             style={{
               color: "var(--hero-text, rgb(255,255,255))",
               textShadow: "0 2px 30px rgba(0,0,0,0.55), 0 8px 60px rgba(0,0,0,0.25)",
             }}
           >
-            <span className="block font-cormorant">Your Deal.</span>
-            <span className="block font-bebas">OUR EXPERTISE.</span>
-          </h1>
-          <p
-            data-p1-subtitle
-            className="mt-8 font-body text-[13px] tracking-[0.12em] opacity-60 max-w-xs"
-            style={{ color: "var(--hero-text, rgb(255,255,255))" }}
-          >
-            Full-service real estate across the DFW Metroplex
+            <span className="block font-cormorant">Your Deal.</span>{" "}
+            <span className="block font-bebas uppercase">Our Expertise.</span>
           </p>
+
+          {/*
+            The one H1 on the homepage. Visually secondary, semantically
+            primary — this is the string search engines read as "what is this
+            page". Approved copy, Appendix B: do not reword.
+          */}
+          <h1
+            data-p1-subtitle
+            className="mt-8 max-w-2xl font-body text-[13px] leading-relaxed tracking-[0.08em]"
+            style={{ color: "var(--hero-text, rgb(255,255,255))", opacity: 0.72 }}
+          >
+            {SITE.h1}
+          </h1>
         </div>
 
-        {/* ── Panel 2: Stats ─────────────────────────────────────────────────── */}
+        {/* ── Panel 2: Stat wall v2 ──────────────────────────────────────────── */}
         <div
           ref={panel2Ref}
-          className="absolute inset-0 z-30 flex items-center justify-center pointer-events-none"
+          className="absolute inset-0 z-30 flex items-center justify-center pointer-events-none motion-reduce:static motion-reduce:opacity-100 motion-reduce:py-8"
         >
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-10 md:gap-16 text-center px-8">
-            {[
-              { value: "$50M+", label: "Closed in North Texas" },
-              { value: "9+",    label: "Years of Experience" },
-              { value: "2×",    label: "Circle of Excellence" },
-              { value: "18+",   label: "Verified Reviews" },
-            ].map(({ value, label }) => (
-              <div key={label} data-stat className="flex flex-col items-center gap-2">
-                <span
-                  className="font-bebas text-5xl md:text-6xl leading-none tracking-tight"
-                  style={{ color: "var(--hero-accent, rgb(192,152,64))" }}
-                >
-                  {value}
-                </span>
-                <span
-                  className="font-body text-[10px] uppercase tracking-[0.22em] opacity-60"
-                  style={{ color: "var(--hero-text, rgb(255,255,255))" }}
-                >
-                  {label}
-                </span>
-              </div>
-            ))}
-          </div>
+          <StatWall />
         </div>
 
-        {/* ── Panel 3: Who We Serve ──────────────────────────────────────────── */}
+        {/* ── Panel 3: Credentials ───────────────────────────────────────────── */}
         <div
           ref={panel3Ref}
-          className="absolute inset-0 z-30 flex items-center justify-center pointer-events-none"
+          className="absolute inset-0 z-30 flex items-center justify-center pointer-events-none motion-reduce:static motion-reduce:opacity-100 motion-reduce:py-8"
         >
-          <div className="flex gap-12 md:gap-20 max-w-[700px] w-full px-8 md:px-0">
-            <div ref={panel3LRef} className="flex-1">
-              <p
-                className="font-bebas text-[10px] tracking-[0.3em] mb-4"
-                style={{ color: "var(--hero-accent, rgb(192,152,64))" }}
-              >
-                RESIDENTIAL
-              </p>
-              <p
-                className="font-cormorant text-[2.2rem] leading-[1.05] mb-4"
-                style={{ color: "var(--hero-text, rgb(255,255,255))" }}
-              >
-                Buyers &amp;<br />Sellers
-              </p>
-              <ul className="space-y-1.5">
-                {["First-time buyers", "Luxury homes", "Investment properties", "Relocation services"].map((item) => (
-                  <li
-                    key={item}
-                    className="font-body text-[11px] tracking-[0.12em] opacity-60"
-                    style={{ color: "var(--hero-text, rgb(255,255,255))" }}
-                  >
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div ref={panel3RRef} className="flex-1">
-              <p
-                className="font-bebas text-[10px] tracking-[0.3em] mb-4"
-                style={{ color: "var(--hero-accent, rgb(192,152,64))" }}
-              >
-                COMMERCIAL & LAND
-              </p>
-              <p
-                className="font-cormorant text-[2.2rem] leading-[1.05] mb-4"
-                style={{ color: "var(--hero-text, rgb(255,255,255))" }}
-              >
-                Investors &amp;<br />Developers
-              </p>
-              <ul className="space-y-1.5">
-                {["Office & retail", "Industrial", "Raw land acquisition", "Development consulting"].map((item) => (
-                  <li
-                    key={item}
-                    className="font-body text-[11px] tracking-[0.12em] opacity-60"
-                    style={{ color: "var(--hero-text, rgb(255,255,255))" }}
-                  >
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        {/* ── Panel 4: Services ──────────────────────────────────────────────── */}
-        <div
-          ref={panel4Ref}
-          className="absolute inset-0 z-30 flex items-center justify-center pointer-events-none"
-        >
-          <div className="flex flex-col md:flex-row gap-8 md:gap-16 max-w-3xl w-full px-8 md:px-0">
-            {[
-              { title: "Residential", desc: "Luxury homes, first-time buyers, and investment properties across DFW" },
-              { title: "Commercial",  desc: "Office, retail, and industrial spaces for businesses and investors" },
-              { title: "Land & Dev",  desc: "Raw land acquisition and development consulting across North Texas" },
-            ].map(({ title, desc }) => (
-              <div key={title} data-service className="flex-1 text-center md:text-left">
-                <div
-                  className="w-8 h-[1.5px] mb-4 mx-auto md:mx-0"
-                  style={{ background: "var(--hero-accent, rgb(192,152,64))" }}
-                />
-                <p
-                  className="font-bebas text-[1.5rem] tracking-wide mb-2"
-                  style={{ color: "var(--hero-text, rgb(255,255,255))" }}
-                >
-                  {title}
-                </p>
-                <p
-                  className="font-body text-[11px] leading-relaxed opacity-60"
-                  style={{ color: "var(--hero-text, rgb(255,255,255))" }}
-                >
-                  {desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* ── Panel 5: Credentials ───────────────────────────────────────────── */}
-        <div
-          ref={panel5Ref}
-          className="absolute inset-0 z-30 flex items-center justify-center pointer-events-none"
-        >
-          <div className="text-center px-8 max-w-lg">
+          <div className="max-w-lg px-8 text-center">
             <p
-              className="font-bebas text-[10px] tracking-[0.3em] mb-6 opacity-70"
+              className="mb-6 font-bebas text-[10px] tracking-[0.3em] opacity-80"
               style={{ color: "var(--hero-accent, rgb(192,152,64))" }}
             >
-              CREDENTIALS & DESIGNATIONS
+              CREDENTIALS &amp; DESIGNATIONS
             </p>
-            <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 mb-8">
-              {["CCIM", "INSTITUTE", "·", "REALTORS", "LAND", "INSTITUTE", "·", "RENE", "·", "PSA"].map((word, i) => (
+            <div className="mb-8 flex flex-wrap justify-center gap-x-3 gap-y-1">
+              {CREDENTIAL_WORDS.map((word, i) => (
                 <span
                   key={i}
                   data-word
@@ -461,76 +469,54 @@ export function VideoHero() {
                 </span>
               ))}
             </div>
-            <div className="space-y-2">
-              <p
-                className="font-body text-[11px] tracking-[0.2em] uppercase opacity-60"
-                style={{ color: "var(--hero-text, rgb(255,255,255))" }}
-              >
-                JPAR Agent of the Year Finalist 2023 · Top 3 of 3,700+ Agents
-              </p>
-              <p
-                className="font-body text-[11px] tracking-[0.2em] uppercase opacity-60"
-                style={{ color: "var(--hero-text, rgb(255,255,255))" }}
-              >
-                Circle of Excellence 2021 & 2022
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* ── Panel 6: Testimonial ───────────────────────────────────────────── */}
-        <div
-          ref={panel6Ref}
-          className="absolute inset-0 z-30 flex items-center justify-center pointer-events-none"
-        >
-          <div className="text-center max-w-[560px] px-8">
             <p
-              className="font-cormorant text-[2.2rem] md:text-[2.6rem] leading-[1.2] italic mb-6"
+              className="font-body text-[11px] uppercase leading-relaxed tracking-[0.2em] opacity-70"
               style={{ color: "var(--hero-text, rgb(255,255,255))" }}
             >
-              &ldquo;Raza helped us close on our dream home in under 30 days. His expertise and dedication made all the difference.&rdquo;
-            </p>
-            <div
-              className="w-8 h-px mx-auto mb-4"
-              style={{ background: "var(--hero-accent, rgb(192,152,64))" }}
-            />
-            <p
-              className="font-bebas text-[10px] tracking-[0.3em] opacity-60"
-              style={{ color: "var(--hero-text, rgb(255,255,255))" }}
-            >
-              VERIFIED CLIENT · DFW METRO
+              Held by Raza Khan, Broker and Team Lead
             </p>
           </div>
         </div>
 
-        {/* ── Panel 7: CTA ───────────────────────────────────────────────────── */}
+        {/* ── Panel 4: CTA ───────────────────────────────────────────────────── */}
         <div
-          ref={panel7Ref}
-          className="absolute inset-0 z-30 flex flex-col items-center justify-center text-center pointer-events-auto"
+          ref={panel4Ref}
+          className="absolute inset-0 z-30 flex flex-col items-center justify-center px-6 text-center pointer-events-auto motion-reduce:static motion-reduce:opacity-100 motion-reduce:py-8"
         >
           <p
-            className="font-bebas text-[10px] tracking-[0.3em] mb-6 opacity-60"
+            className="mb-6 font-bebas text-[10px] tracking-[0.3em] opacity-70"
             style={{ color: "var(--hero-accent, rgb(192,152,64))" }}
           >
-            Licensed Texas Broker · #0705251
+            Licensed Texas Broker · #{SITE.license}
           </p>
           <h2
-            className="font-cormorant text-[3rem] md:text-[4rem] leading-tight mb-8"
+            className="mb-8 font-cormorant text-[3rem] leading-tight md:text-[4rem]"
             style={{ color: "var(--hero-text, rgb(255,255,255))" }}
           >
             Ready to make<br />your move?
           </h2>
           <div data-btn>
-            <Button variant="cta" href="/contact" transitionType="circle-wipe">
-              Message Raza
+            <Button
+              variant="cta"
+              href="/contact"
+              transitionType="circle-wipe"
+              onClick={() => trackEvent(CONVERSIONS.consultationBooked, { source: "hero" })}
+            >
+              {CTA.nav}
             </Button>
           </div>
+          <p
+            className="mt-5 font-body text-[11px] tracking-[0.08em] opacity-70"
+            style={{ color: "var(--hero-text, rgb(255,255,255))" }}
+          >
+            {CTA.navTooltip}
+          </p>
         </div>
 
         {/* ── Scroll hint ─────────────────────────────────────────────────────── */}
         <div
           ref={scrollHintRef}
-          className="absolute z-30 bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2.5 pointer-events-none"
+          className="absolute z-30 bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2.5 pointer-events-none motion-reduce:hidden"
         >
           <p
             className="font-bebas text-[9px] tracking-[0.42em]"
@@ -547,6 +533,7 @@ export function VideoHero() {
             <svg
               className="animate-bounce"
               width="12" height="7" viewBox="0 0 12 7" fill="none"
+              aria-hidden="true"
               style={{ animationDuration: "1.5s" }}
             >
               <path
@@ -561,7 +548,7 @@ export function VideoHero() {
           </div>
         </div>
 
-        {/* Bottom fade into Footer */}
+        {/* Bottom fade into the next section */}
         <div
           className="absolute bottom-0 inset-x-0 h-32 z-40 pointer-events-none"
           style={{ background: "linear-gradient(to top, #0C1E2E 10%, transparent)" }}

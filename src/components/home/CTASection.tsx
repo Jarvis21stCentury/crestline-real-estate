@@ -4,6 +4,8 @@ import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap, SplitText } from "@/lib/gsap-init";
 import { Container } from "@/components/ui/Container";
+import { CONVERSIONS, trackEvent } from "@/lib/analytics";
+import { CTA } from "@/lib/constants";
 import { Button } from "@/components/ui/Button";
 
 export function CTASection() {
@@ -117,19 +119,28 @@ export function CTASection() {
           ref={descRef}
           className="mx-auto mt-6 max-w-xl font-body text-lg leading-relaxed text-mercury"
         >
-          Call or text Raza at{" "}
+          Call or text the team at{" "}
           <a href="tel:214-986-7461" className="text-white underline underline-offset-2 hover:no-underline">214-986-7461</a>
-          {" "}— or send a message and he&apos;ll get back to you the same day.
+          {" "}— or send a message and you&apos;ll hear back the same day.
         </p>
 
         <div ref={buttonsRef} className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-          <Button variant="cta" href="/contact" transitionType="circle-wipe" viewTransitionName="cta-morph">
-            Message Raza
+          <Button
+            variant="cta"
+            href="/contact"
+            transitionType="circle-wipe"
+            viewTransitionName="cta-morph"
+            onClick={() => trackEvent(CONVERSIONS.consultationBooked, { source: "cta_section" })}
+          >
+            {CTA.nav}
           </Button>
           <Button variant="ghost" href="/chat">
-            AI Real Estate Advisor
+            Ask TKG
           </Button>
         </div>
+
+        {/* Task 2.5 — static, so it also reads on mobile. */}
+        <p className="mt-6 font-body text-sm text-mercury">{CTA.navTooltip}</p>
       </Container>
     </section>
   );

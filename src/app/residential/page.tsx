@@ -8,9 +8,10 @@ import { CTASection } from "@/components/home/CTASection";
 import { RESIDENTIAL_OFFERINGS, RESIDENTIAL_PROCESS, RESIDENTIAL_PAST_WORK } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "Residential",
+  title: { absolute: "Residential Real Estate Agents in Dallas-Fort Worth | The Khan Group" },
   description:
-    "Residential buying and selling services across the Dallas-Fort Worth metroplex, from Raza Khan, Licensed Texas Real Estate Broker.",
+    "Buyer and seller representation at every price point across the Dallas-Fort Worth metroplex, with pricing built on comparable sales, not estimates.",
+  alternates: { canonical: "/residential" },
 };
 
 export default function ResidentialPage() {

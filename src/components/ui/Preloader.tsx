@@ -6,7 +6,7 @@ import { gsap, SplitText } from "@/lib/gsap-init";
 export function Preloader() {
   const [visible, setVisible] = useState(true);
   const overlayRef = useRef<HTMLDivElement>(null);
-  const textRef = useRef<HTMLHeadingElement>(null);
+  const textRef = useRef<HTMLParagraphElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -76,12 +76,17 @@ export function Preloader() {
       className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-oxford"
       style={{ clipPath: "inset(0 0 0 0)" }}
     >
-      <h2
+      {/*
+        Plain-text wordmark placeholder. Raza's final logo is in progress
+        (Appendix A #1) — swap this <p> for the logo mark when it lands.
+        Kept as a <p>, not a heading, so it never competes with the page H1.
+      */}
+      <p
         ref={textRef}
         className="font-cormorant text-3xl font-bold tracking-tight text-platinum sm:text-4xl md:text-5xl"
       >
-        Crestline & Associates
-      </h2>
+        The Khan Group
+      </p>
       <div className="mt-8 h-[1px] w-48 overflow-hidden bg-white/10">
         <div
           ref={barRef}

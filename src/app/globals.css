@@ -114,6 +114,47 @@
   50% { transform: translate(-50%, -20px); }
 }
 
+/* ── Button rolling-letter effect (task 1.2) ──────────────────────────────────
+ *
+ * The "back face" of each letter is a ::after pseudo-element, NOT a second DOM
+ * node. This is the whole point: pseudo-element content is invisible to the
+ * accessibility tree, to text selection, and to crawlers, so the button reads
+ * and copies as "Book a Consultation" instead of "BBooookk aa ...".
+ *
+ * Do not reintroduce a duplicate <span> for the back face.
+ */
+@layer components {
+  .btn-letter {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+  }
+
+  .btn-letter::after {
+    content: attr(data-char);
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: pre;
+    opacity: 0;
+    backface-visibility: hidden;
+    transform-origin: center top;
+    transform: rotateX(90deg);
+    /* `inherit` pulls the per-letter stagger set inline on .btn-letter */
+    transition-delay: inherit;
+    transition-duration: 700ms;
+    transition-property: transform, opacity;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .group:hover .btn-letter::after {
+    transform: rotateX(0deg);
+    opacity: 1;
+  }
+}
+
 /* Custom slider styles */
 @layer components {
   .tool-slider-input {

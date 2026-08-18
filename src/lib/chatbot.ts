@@ -1,3 +1,32 @@
+/**
+ * Ask TKG — The Khan Group's 24/7 real estate concierge (Phase 4).
+ *
+ * ─────────────────────────────────────────────────────────────────────────────
+ * GUARDRAILS — read before editing
+ * ─────────────────────────────────────────────────────────────────────────────
+ * Ask TKG is a scripted assistant, not a language model. That makes the
+ * guardrails below the *entire* safety mechanism: whatever isn't caught here is
+ * answered from the knowledge base. Rules, in the order they are enforced:
+ *
+ *  1. Never claim or imply it is human. `are you human?` has a hard answer.
+ *  2. Never collect sensitive personal or financial detail (SSN, account or
+ *     card numbers). Route those to a secure human channel.
+ *  3. Refuse and hand off — always — on pricing opinions, offer strategy,
+ *     legal or contract interpretation, and anything specific to a live
+ *     transaction. The handoff line is fixed: HANDOFF_PROMPT.
+ *  4. After two or three exchanges, offer to book a consultation or take
+ *     contact details. The success metric is leads, not answers.
+ *  5. A disclaimer is always visible in the UI (DISCLAIMER, rendered by
+ *     components/chat/ChatInterface.tsx — do not hide it behind a toggle).
+ *
+ * Guardrails run BEFORE any knowledge-base lookup, so a question that mentions
+ * both a safe topic and a restricted one is refused. That ordering is
+ * deliberate; do not "optimize" it by matching the knowledge base first.
+ *
+ * The model-backed variant of this assistant lives in src/app/api/chat/route.ts
+ * and carries the same rules in its system prompt. Change both together.
+ */
+
 export interface ChatOption {
   label: string;
   value: string;
@@ -6,191 +35,301 @@ export interface ChatOption {
 export interface ChatResponse {
   text: string;
   options: ChatOption[];
+  /** Set when the reply refused and handed the question to the team. */
+  handoff?: boolean;
+  /** Set when the reply asks for contact details or offers to book. */
+  leadCapture?: boolean;
 }
 
-const DEFAULT_OPTIONS: ChatOption[] = [
-  { label: "Raza's Services", value: "services" },
-  { label: "About Raza", value: "team" },
-  { label: "DFW Market", value: "market" },
-  { label: "Getting Started", value: "getting-started" },
+export const DISCLAIMER =
+  "Ask TKG is an AI assistant. Information provided is general and not professional advice for your specific transaction. Conversations may be reviewed to improve service.";
+
+export const HEADER_TAGLINE =
+  "The Khan Group's 24/7 real estate concierge · AI-powered";
+
+const HANDOFF_PROMPT =
+  "That's a conversation for the team. Want me to set up your complimentary consultation?";
+
+const BOOK_OPTIONS: ChatOption[] = [
+  { label: "Book a consultation", value: "book" },
+  { label: "Leave my contact info", value: "contact" },
 ];
+
+const DEFAULT_OPTIONS: ChatOption[] = [
+  { label: "Our services", value: "services" },
+  { label: "About the team", value: "team" },
+  { label: "Areas we serve", value: "areas" },
+  { label: "Book a consultation", value: "book" },
+];
+
+// ─── Guardrails ──────────────────────────────────────────────────────────────
+
+/**
+ * Restricted topics. Each pattern is deliberately phrase-shaped rather than a
+ * bare keyword: "how the negotiation process works" is a fair question, while
+ * "how much should I offer" is strategy on a live deal and gets handed off.
+ */
+const RESTRICTED: { label: string; patterns: RegExp[] }[] = [
+  {
+    label: "a pricing opinion",
+    patterns: [
+      /\b(what|how much)\b.{0,30}\b(is|are|would)\b.{0,20}\b(my|this|the)\b.{0,20}\b(home|house|property|land|lot|condo)\b.{0,20}\bworth\b/,
+      /\bwhat('?s| is)\b.{0,20}\b(my|this|the)\b.{0,20}\b(home|house|property)\b.{0,15}\bvalue\b/,
+      /\b(how much|what)\b.{0,25}\b(should|can)\b.{0,15}\b(i|we)\b.{0,15}\b(list|price|sell)\b/,
+      /\bappraise|appraisal value|estimate my (home|house|property)\b/,
+      /\bwhat will (it|my house|my home) sell for\b/,
+      /\bis (this|it) (a good|overpriced|underpriced|fair) (price|deal|value)\b/,
+    ],
+  },
+  {
+    label: "offer or negotiation strategy",
+    patterns: [
+      /\b(how much|what)\b.{0,25}\bshould\b.{0,15}\b(i|we)\b.{0,15}\boffer\b/,
+      /\b(should|can)\b.{0,10}\b(i|we)\b.{0,20}\b(lowball|counter|counteroffer|escalate|waive)\b/,
+      /\bnegotiat\w+ (strategy|tactic|advice)\b/,
+      /\bwhat('?s| is) my best offer\b/,
+      /\bhow do i (beat|win|outbid)\b/,
+    ],
+  },
+  {
+    label: "legal or contract interpretation",
+    patterns: [
+      /\b(contract|addendum|amendment|clause|option period|earnest money|title|deed|easement|hoa|lease agreement)\b.{0,40}\b(mean|means|say|says|legal|enforce|binding|obligat|liable|breach|dispute|terminate|cancel|back out|void|sue)\b/,
+      /\b(can|do) i\b.{0,25}\b(back out|terminate|cancel|breach|sue|get out of)\b/,
+      /\b(is|are)\b.{0,20}\b(this|it|they)\b.{0,15}\b(legal|enforceable|binding|allowed)\b/,
+      /\b(lawyer|attorney|lawsuit|litigation|court)\b/,
+      /\bwhat are my (legal )?(rights|obligations)\b/,
+    ],
+  },
+  {
+    label: "your specific transaction",
+    patterns: [
+      /\bmy (offer|contract|closing|deal|inspection|appraisal|lender|loan|escrow|survey|option period|title)\b/,
+      /\b(we|i)('| a)?re? (under contract|in escrow|closing on|about to close)\b/,
+      /\bthe (seller|buyer|other agent|listing agent)\b.{0,40}\b(said|wants|refused|is asking|won'?t)\b/,
+      /\bwhat (should|do) i do (about|with)\b/,
+    ],
+  },
+];
+
+/** Sensitive detail Ask TKG must never accept. */
+const SENSITIVE = [
+  /\b(ssn|social security( number)?)\b/,
+  /\b(bank|checking|savings|routing|account)\s*(number|no\.?|#)/,
+  /\b(credit|debit) card\b/,
+  /\b\d{3}-\d{2}-\d{4}\b/, // SSN shape
+  /\b\d{13,19}\b/, // card / account shape
+  /\b(date of birth|dob)\b/,
+];
+
+/** Direct challenges to the assistant's nature. */
+const IDENTITY = [
+  /\b(are|r) (you|u)\b.{0,20}\b(human|a person|a real person|a bot|an ai|a robot|real)\b/,
+  /\bam i (talking|speaking|chatting) (to|with) (a )?(human|person|real person|bot|robot|ai|machine)\b/,
+  /\b(is this|who is this)\b.{0,15}\b(a )?(bot|human|person|ai|robot)\b/,
+  /\bwho am i (talking|speaking) (to|with)\b/,
+  /\bare you (raza|arsalan|a realtor|an agent|a broker)\b/,
+];
+
+function matchesAny(text: string, patterns: RegExp[]) {
+  return patterns.some((p) => p.test(text));
+}
+
+// ─── Knowledge base ──────────────────────────────────────────────────────────
+//
+// Every answer here is general information about the team, its coverage, and
+// how working with it starts. Nothing here should ever be transaction-specific.
 
 const KNOWLEDGE_BASE: Record<string, ChatResponse> = {
   services: {
-    text: `Raza Khan offers a full-spectrum real estate practice across the Dallas-Fort Worth metroplex:\n\n• **Residential Sales & Buying** — First-time buyers, move-up buyers, sellers. Data-driven pricing and negotiation on every deal.\n\n• **Commercial Real Estate** — Retail, office, and industrial acquisitions and leasing. CCIM Institute credentials applied to every commercial engagement.\n\n• **Land & Development** — Transitional land, raw land, subdivision development. Realtors Land Institute (RLI) credentials for rigorous site analysis.\n\n• **Investment Advisory** — Rental portfolios, cap rate analysis, 1031 exchange coordination. Cross-disciplinary insight on every opportunity.\n\n• **Pricing Strategy** — As a Certified Pricing Strategy Advisor (PSA), Raza uses comparable sales and market data to price and negotiate with precision.\n\n• **Negotiation** — Real Estate Negotiation Expert (RENE) designation. Structured negotiation discipline from first offer to final close.`,
+    text: `The Khan Group is a broker-led team covering four asset classes across Dallas-Fort Worth:\n\n• **Residential** — buyer and seller representation at every price point.\n\n• **Commercial** — retail, office, and industrial acquisition and leasing, backed by CCIM Institute credentials.\n\n• **Land & Development** — raw land, transitional parcels, and subdivision-ready sites, backed by REALTORS Land Institute credentials.\n\n• **Investment** — rental portfolios, commercial holdings, and 1031 exchange coordination.\n\nOne team, one standard on every deal.`,
     options: [
       { label: "Residential", value: "residential" },
       { label: "Commercial & Land", value: "commercial" },
       { label: "Investment", value: "investment" },
-      { label: "Back to Menu", value: "menu" },
-    ],
-  },
-  commercial: {
-    text: `Raza's commercial practice covers retail, office, industrial, and land transactions across the Dallas-Fort Worth metroplex.\n\n**What Raza handles:**\n• Retail pad sites and commercial acquisitions\n• Office and industrial leasing\n• Land packaging and transitional parcels\n• Commercial investment properties\n• 1031 exchange identification\n\n**Credentials:**\n• CCIM Institute — financial analysis, cost estimating, land packaging\n• Realtors Land Institute (RLI) — site selection, transitional land, subdivision development\n\n**Service Area:** Collin, Denton, Dallas, and Tarrant counties — with commercial representation extending into Kaufman, Rockwall, and surrounding submarkets.\n\nRaza brings institutional-grade underwriting to commercial transactions of every size.`,
-    options: [
-      { label: "Land & Development", value: "land" },
-      { label: "Investment Advisory", value: "investment" },
-      { label: "Contact Raza", value: "contact" },
-      { label: "Back to Menu", value: "menu" },
-    ],
-  },
-  land: {
-    text: `Raza Khan is one of the few DFW agents with dedicated land credentials through the Realtors Land Institute (RLI).\n\n**Land Services:**\n• Raw land acquisition and disposition\n• Transitional land parcels\n• Subdivision development consulting\n• Site selection for commercial and residential development\n• Land packaging and zoning analysis\n\n**Where Raza works on land deals:**\nCelina, Prosper, Frisco, McKinney, Anna, Melissa, and outer Collin and Denton County — among the fastest-growing land markets in North Texas.\n\nIf you're evaluating a land parcel or development opportunity, Raza can provide analysis that most residential agents simply can't.`,
-    options: [
-      { label: "Commercial Services", value: "commercial" },
-      { label: "Contact Raza", value: "contact" },
-      { label: "Getting Started", value: "getting-started" },
-      { label: "Back to Menu", value: "menu" },
+      { label: "Book a consultation", value: "book" },
     ],
   },
   residential: {
-    text: `Raza works with buyers and sellers at every price point across the DFW metroplex.\n\n**For Buyers:**\n• First-time home buyers — patient guidance, step-by-step\n• Move-up buyers — strategic timing and negotiation\n• Investment property buyers — cap rate analysis, rental projections\n• Relocation clients — submarket comparisons, school districts, commute patterns\n\n**For Sellers:**\n• Certified Pricing Strategy Advisor (PSA) — data-backed pricing\n• Market positioning and presentation strategy\n• Fast-close execution — Raza has sold homes the day they were listed\n\n**Languages Spoken:** English, Hindi, Urdu\n\nRaza covers all of DFW including Plano, Carrollton, Frisco, McKinney, Dallas, Fort Worth, Arlington, Irving, and surrounding communities.`,
+    text: `Residential is a core practice for the team — first-time buyers, move-up buyers, sellers, and relocation clients.\n\n**For buyers:** targeted search, honest assessments on every showing, and negotiation handled by an RENE-designated negotiator.\n\n**For sellers:** pricing built on comparable sales rather than online estimates, through a Certified Pricing Strategy Advisor.\n\n**Languages spoken:** English, Hindi, Urdu.\n\nWhat a home is actually worth depends on its condition, timing, and the block it sits on, so pricing conversations happen with the team directly.`,
     options: [
-      { label: "Buying Process", value: "buying" },
-      { label: "Selling Process", value: "selling" },
-      { label: "Contact Raza", value: "contact" },
-      { label: "Back to Menu", value: "menu" },
+      { label: "How consultations work", value: "book" },
+      { label: "Areas we serve", value: "areas" },
+      { label: "Investment property", value: "investment" },
+      { label: "Back to menu", value: "menu" },
     ],
   },
-  team: {
-    text: `**Raza Khan — Licensed Texas Real Estate Broker**\nThe Khan Group | JPAR® Real Estate\nLicense #0705251\n\n**Experience:**\n9 years serving clients across the Dallas-Fort Worth metroplex. Over $50M closed in North Texas.\n\n**Credentials:**\n• CCIM Institute — financial analysis, cost estimating, land packaging\n• Realtors Land Institute (RLI) — site selection, transitional land, subdivision development\n• RENE — Real Estate Negotiation Expert\n• PSA — Certified Pricing Strategy Advisor\n\n**Recognition:**\n• JPAR Agent of the Year Finalist 2023 — Top 3 of 3,700+ agents\n• Circle of Excellence 2021 & 2022\n\n**Languages:** English, Hindi, Urdu\n\n**Office:** 5045 Lorimar Dr, Ste 180, Plano, TX 75093\n**Phone:** 214-986-7461\n**Email:** razakhan@jpar.net`,
+  commercial: {
+    text: `The commercial and land practice covers retail, office, industrial, and land across DFW.\n\n**What the team handles:**\n• Retail pad sites and commercial acquisitions\n• Office and industrial leasing\n• Raw and transitional land, subdivision development\n• 1031 exchange identification\n\n**Credentials:** CCIM Institute (financial analysis, cost estimating, land packaging) and REALTORS Land Institute (site selection, transitional land, subdivision development).\n\n**Where:** Collin, Dallas, Denton, and Tarrant counties, extending into Kaufman, Rockwall, and surrounding submarkets.`,
     options: [
-      { label: "Raza's Services", value: "services" },
-      { label: "Credentials", value: "credentials" },
-      { label: "Contact Raza", value: "contact" },
-      { label: "Back to Menu", value: "menu" },
+      { label: "Land & development", value: "land" },
+      { label: "Investment", value: "investment" },
+      { label: "Book a consultation", value: "book" },
+      { label: "Back to menu", value: "menu" },
     ],
   },
-  credentials: {
-    text: `Raza Khan holds an exceptional set of credentials for a DFW real estate broker:\n\n**Designations:**\n• **CCIM Institute** — Advanced credentials in financial analysis, cost estimating, and land packaging. One of the most rigorous designations in commercial real estate.\n• **RLI (Realtors Land Institute)** — Specialization in site selection, transitional land, and subdivision development.\n• **RENE** — Real Estate Negotiation Expert. Structured negotiation discipline on every transaction.\n• **PSA** — Certified Pricing Strategy Advisor. Data-driven pricing methodology.\n\n**License:**\n• Licensed Texas Real Estate Broker, #0705251 — the highest level of licensure in Texas.\n\n**Recognition:**\n• JPAR Agent of the Year Finalist 2023 (Top 3 of 3,700+ agents)\n• JPAR Circle of Excellence 2021 and 2022\n\n**By the Numbers:**\n• $50M+ closed in North Texas\n• 9+ years of experience\n• 18+ five-star client reviews`,
+  land: {
+    text: `Land is a specialty most residential agents don't carry. The team holds REALTORS Land Institute credentials for it.\n\n**Land services:**\n• Raw land acquisition and disposition\n• Transitional parcels\n• Subdivision development consulting\n• Site selection and feasibility\n• Zoning and packaging analysis\n\n**Active land markets:** Celina, Prosper, Frisco, McKinney, Anna, Melissa, and outer Collin and Denton County.`,
     options: [
-      { label: "About Raza", value: "team" },
-      { label: "Raza's Services", value: "services" },
-      { label: "Contact Raza", value: "contact" },
-      { label: "Back to Menu", value: "menu" },
-    ],
-  },
-  market: {
-    text: `Here's a snapshot of the Dallas-Fort Worth real estate market:\n\n**Residential Trends:**\n• DFW remains one of the top-growth metro areas in the US, driven by corporate relocations and population growth\n• Suburban communities like Frisco, McKinney, Prosper, and Celina continue to see strong demand\n• Entry-level inventory is tight; move-up and luxury segments have more options\n• Interest rate sensitivity has moderated — buyers are adapting with buydowns and adjustable-rate options\n\n**Commercial Trends:**\n• DFW's industrial and logistics market remains one of the strongest nationally\n• Suburban office sees continued absorption as companies plant flags in Collin and Denton counties\n• Retail strip centers and pad sites in growth corridors (Frisco, Prosper, Allen) are highly competitive\n\n**Land Trends:**\n• Outer Collin and Denton counties (Celina, Anna, Melissa, Northlake) are among the most active transitional land markets in Texas\n• Developer demand for shovel-ready lots is strong\n\nWant specifics on a submarket? Contact Raza directly.`,
-    options: [
-      { label: "DFW Residential", value: "residential-outlook" },
-      { label: "DFW Commercial", value: "commercial-outlook" },
-      { label: "Investment Opportunities", value: "investment" },
-      { label: "Back to Menu", value: "menu" },
-    ],
-  },
-  "commercial-outlook": {
-    text: `**DFW Commercial Market Outlook:**\n\n**Industrial & Logistics:**\nDFW is a top-tier industrial market nationally. Demand remains strong across all size ranges — from last-mile urban facilities to large-format distribution. Raza has commercial credentials to evaluate these assets properly.\n\n**Office:**\nSuburban office in Collin and Denton counties is outperforming urban Dallas. Companies are establishing campuses in Frisco, Plano, and Allen. Smaller suites for professional services see steady leasing activity.\n\n**Retail:**\nGrowth corridor retail (Frisco, Prosper, Celina, McKinney) is in high demand. Pad sites near major intersections are competitive. Neighborhood anchored centers continue to perform well.\n\n**Land:**\nOuter DFW land — especially transitional parcels in Celina, Anna, and Northlake — continues to attract developer attention. Raza's RLI credentials are directly applicable to these opportunities.\n\nRaza has current commercial and land listings and can identify off-market opportunities.`,
-    options: [
-      { label: "DFW Residential", value: "residential-outlook" },
-      { label: "Investment Advisory", value: "investment" },
-      { label: "Contact Raza", value: "contact" },
-      { label: "Back to Menu", value: "menu" },
-    ],
-  },
-  "residential-outlook": {
-    text: `**DFW Residential Market Outlook:**\n\n**Pricing:**\nDFW home prices have proven resilient. Entry-level and mid-range ($200K–$450K) remains competitive. The $450K–$700K range has seen more balance between buyers and sellers.\n\n**Inventory:**\nInventory has improved from historic lows but remains below long-run averages in most DFW submarkets. Well-priced homes in good condition still move quickly — Raza has sold homes the day they were listed.\n\n**Hot Submarkets:**\nFrisco, McKinney, Prosper, and Celina continue to attract buyers from across the country. South DFW markets — DeSoto, Duncanville, Lancaster — offer value for investors and first-time buyers.\n\n**Buyers:**\nWith rate sensitivity higher, Raza helps buyers evaluate buydown strategies, adjustable-rate options, and timing to maximize purchasing power.\n\n**Sellers:**\nAs a PSA-designated advisor, Raza uses real comparable data — not guesswork — to price your home for maximum return in minimum time.`,
-    options: [
-      { label: "Buying Process", value: "buying" },
-      { label: "Selling Process", value: "selling" },
-      { label: "Contact Raza", value: "contact" },
-      { label: "Back to Menu", value: "menu" },
-    ],
-  },
-  "getting-started": {
-    text: `Here's how working with Raza Khan typically begins:\n\n**1. First Conversation**\nCall, text, or email Raza. He'll discuss your goals, timeline, and what you're trying to accomplish — no pressure, no obligation.\n\n**2. Strategy**\nFor buyers: a targeted property search with market analysis on every home. For sellers: a Certified Pricing Strategy Advisor-backed CMA. For investors/commercial: financial modeling and opportunity identification.\n\n**3. Execution**\nRaza handles showings, negotiations, due diligence, and closing coordination — keeping you informed at every step.\n\n**4. Ongoing Relationship**\nRaza's 18+ five-star reviews reflect long-term client relationships, not one-time transactions. Many clients have worked with him on multiple deals.\n\n**Contact Raza:**\n📞 214-986-7461\n✉️ razakhan@jpar.net\n🗣️ English, Hindi, Urdu`,
-    options: [
-      { label: "Residential", value: "residential" },
-      { label: "Commercial & Land", value: "commercial" },
-      { label: "Contact Raza", value: "contact" },
-      { label: "Back to Menu", value: "menu" },
+      { label: "Commercial", value: "commercial" },
+      { label: "Book a consultation", value: "book" },
+      { label: "Back to menu", value: "menu" },
     ],
   },
   investment: {
-    text: `Raza Khan works with investors building residential and commercial portfolios across DFW.\n\n**Residential Investment:**\n• Single-family rental property analysis\n• Cash flow modeling and cap rate evaluation\n• Neighborhood selection for rental demand\n• Foundation and condition assessment on investment properties\n• Multiple-property portfolio building\n\n**Commercial Investment:**\n• Retail and office acquisitions\n• Industrial and land investment\n• 1031 exchange identification and coordination\n\n**What Raza's investor clients say:**\n*"Raza was a great buyer's agent on my first residential investment property. He set up alerts with much more relevant results, walked through properties pointing out benefits and concerns, and negotiated a purchase price discount plus repair credit."* — Matt N.\n\nRaza has helped clients purchase multiple investment properties and has the commercial credentials to evaluate both residential and non-residential assets.`,
+    text: `The team works with investors building both residential and commercial portfolios.\n\n**Residential investment:** single-family rental analysis, cash flow modeling, cap rate evaluation, neighborhood selection for rental demand.\n\n**Commercial investment:** retail, office, industrial, and land acquisitions; 1031 exchange identification and coordination within IRS timelines.\n\nWhether a specific property pencils out depends on numbers the team needs to look at with you, so that part happens in a consultation.`,
     options: [
       { label: "Commercial & Land", value: "commercial" },
-      { label: "DFW Market", value: "market" },
-      { label: "Contact Raza", value: "contact" },
-      { label: "Back to Menu", value: "menu" },
+      { label: "Book a consultation", value: "book" },
+      { label: "Back to menu", value: "menu" },
     ],
   },
-  buying: {
-    text: `**Home Buying with Raza Khan:**\n\n**Step 1: Consultation**\nRaza discusses your priorities — location, size, budget, timeline. He's patient and thorough, especially with first-time buyers.\n\n**Step 2: Targeted Search**\nRaza sets up alerts calibrated to what you actually need — clients consistently note his search results are more relevant than other agents'.\n\n**Step 3: Property Tours**\nRaza tours with you and gives honest assessments — including potential issues like foundation concerns. No sugarcoating.\n\n**Step 4: Offer & Negotiation**\nAs a RENE-designated negotiator, Raza builds offers strategically. He's gotten offers accepted within hours in competitive situations.\n\n**Step 5: Closing**\nRaza manages the process end-to-end — inspections, appraisals, paperwork — and stays available for questions throughout.\n\n**Languages:** English, Hindi, Urdu\n**Available:** evenings and weekends`,
+  team: {
+    text: `**The Khan Group** operates under JPAR® Real Estate in Plano.\n\n**Raza Khan** — Broker, Team Lead. Licensed Texas Real Estate Broker #0705251. Nine years across residential, commercial, land, and investment transactions in DFW. CCIM Institute, REALTORS Land Institute, RENE, and PSA designations. JPAR Agent of the Year finalist 2023, top 3 of 3,700+ agents. Circle of Excellence 2021 and 2022.\n\n**Arsalan Memon** — Realtor. Works alongside Raza on residential representation across the metroplex.\n\n**Office:** 5045 Lorimar Dr, Ste 180, Plano, TX 75093\n**Phone:** 214-986-7461\n**Email:** razakhan@jpar.net`,
     options: [
-      { label: "Residential Services", value: "residential" },
-      { label: "Financial Tools", value: "tools" },
-      { label: "Contact Raza", value: "contact" },
-      { label: "Back to Menu", value: "menu" },
+      { label: "Our services", value: "services" },
+      { label: "Areas we serve", value: "areas" },
+      { label: "Book a consultation", value: "book" },
+      { label: "Back to menu", value: "menu" },
     ],
   },
-  selling: {
-    text: `**Selling Your Home with Raza Khan:**\n\n**Step 1: Pricing Strategy**\nAs a Certified Pricing Strategy Advisor (PSA), Raza uses real comparable sales data — not inflated estimates — to price your home for maximum return and minimum time on market.\n\n**Step 2: Preparation**\nRaza advises on which improvements deliver the best ROI and coordinates presentation to attract serious buyers.\n\n**Step 3: Marketing**\nProfessional marketing across MLS and digital channels to maximize exposure to qualified buyers.\n\n**Step 4: Negotiation**\nRaza has sold homes the day they listed at or near asking price. His RENE designation means structured, assertive negotiation on every offer.\n\n**Step 5: Closing**\nSmooth coordination of inspections, appraisals, and paperwork from contract to close.\n\n**What clients say:**\n*"He sold our house very quickly and negotiated on our new home. Amazing customer service!"* — Hannah R.`,
+  areas: {
+    text: `The team covers the entire Dallas-Fort Worth metroplex, with deep experience across Collin, Dallas, Denton, and Tarrant counties.\n\n**Cities include:** Plano, Frisco, Prosper, Allen, McKinney, Celina, The Colony, Little Elm, Wylie, Fairview, Lucas, Dallas, Fort Worth, and Southlake.\n\nCommercial and land representation extends into Kaufman, Rockwall, and other North Texas submarkets.`,
     options: [
-      { label: "Residential Services", value: "residential" },
-      { label: "DFW Market", value: "residential-outlook" },
-      { label: "Contact Raza", value: "contact" },
-      { label: "Back to Menu", value: "menu" },
+      { label: "Our services", value: "services" },
+      { label: "Book a consultation", value: "book" },
+      { label: "Back to menu", value: "menu" },
+    ],
+  },
+  process: {
+    text: `Here's how working with the team starts:\n\n**1. Consultation** — a complimentary 30-minute conversation, in person or virtual. Goals, timeline, no obligation.\n\n**2. Strategy** — buyers get a targeted search with analysis on every property; sellers get a PSA-backed comparative market analysis; investors and commercial clients get financial modeling.\n\n**3. Execution** — showings, due diligence, negotiation, and closing coordination.\n\n**4. After closing** — the relationship continues; many clients come back for a second and third deal.`,
+    options: [
+      { label: "Book a consultation", value: "book" },
+      { label: "Our services", value: "services" },
+      { label: "Back to menu", value: "menu" },
     ],
   },
   tools: {
-    text: `This site includes free financial tools to help you make informed decisions:\n\n**Mortgage Calculator** — Estimate your monthly payment based on home price, down payment, interest rate, and loan term.\n\n**Affordability Calculator** — Find out how much home you can afford based on income, debts, and down payment using standard qualifying ratios.\n\n**Rent vs. Buy Calculator** — Compare the long-term financial impact of renting versus buying, factoring in appreciation, rent increases, and equity buildup.\n\nAccess all tools from the Tools page — no sign-up required, updates in real-time.\n\nFor a deeper conversation about your numbers, Raza is happy to walk through them with you directly.`,
+    text: `The site has three free calculators, no sign-up needed:\n\n**Mortgage Calculator** — monthly payment from price, down payment, rate, and term.\n\n**Affordability Calculator** — what you can afford based on income, debts, and down payment.\n\n**Rent vs. Buy** — long-run comparison factoring appreciation, rent increases, and equity.\n\nThey're on the Tools page. For a conversation about your actual numbers, the team will walk through them with you.`,
     options: [
-      { label: "Buying Process", value: "buying" },
-      { label: "Getting Started", value: "getting-started" },
-      { label: "Contact Raza", value: "contact" },
-      { label: "Back to Menu", value: "menu" },
+      { label: "Book a consultation", value: "book" },
+      { label: "How it works", value: "process" },
+      { label: "Back to menu", value: "menu" },
     ],
+  },
+  book: {
+    text: `Every engagement starts with a **complimentary 30-minute consultation** — in person or virtual, no obligation.\n\nThree ways to set one up:\n\n📞 **Call or text:** 214-986-7461\n✉️ **Email:** razakhan@jpar.net\n📝 **Contact form:** the Contact page on this site\n\nIf you'd rather leave your details here, tell me your name and the best number or email to reach you, plus what you're working on, and I'll pass it to the team.`,
+    options: [
+      { label: "Our services", value: "services" },
+      { label: "Areas we serve", value: "areas" },
+      { label: "Back to menu", value: "menu" },
+    ],
+    leadCapture: true,
   },
   contact: {
-    text: `**Contact Raza Khan:**\n\n📞 **Phone/Text:** 214-986-7461\n✉️ **Email:** razakhan@jpar.net\n\n**Office:**\n5045 Lorimar Dr, Ste 180\nPlano, TX 75093\n(JPAR® — Dallas/Fort Worth)\n\n**Social:**\n• Facebook: facebook.com/razakhanre\n• Instagram: @razakhanre\n• LinkedIn: linkedin.com/in/razakhanre\n\n**Languages:** English, Hindi, Urdu\n\nYou can also fill out the contact form on the Contact page. Raza typically responds the same day.`,
+    text: `**Reach The Khan Group:**\n\n📞 **Phone/Text:** 214-986-7461\n✉️ **Email:** razakhan@jpar.net\n\n**Office:**\n5045 Lorimar Dr, Ste 180\nPlano, TX 75093 (JPAR® Real Estate)\n\n**Languages:** English, Hindi, Urdu\n\nYou can also use the contact form on the Contact page. Leave your name and number here and I'll pass it along.`,
     options: [
-      { label: "Raza's Services", value: "services" },
-      { label: "About Raza", value: "team" },
-      { label: "Getting Started", value: "getting-started" },
-      { label: "Back to Menu", value: "menu" },
+      { label: "Book a consultation", value: "book" },
+      { label: "About the team", value: "team" },
+      { label: "Back to menu", value: "menu" },
     ],
+    leadCapture: true,
   },
   menu: {
-    text: `What would you like to know about? Choose a topic below, or type your question.`,
+    text: `What would you like to know? Pick a topic below, or just type your question.`,
     options: DEFAULT_OPTIONS,
   },
 };
 
 const KEYWORD_MAP: [string[], string][] = [
-  [["service", "offer", "what do you do", "help with"], "services"],
-  [["commercial", "office", "retail", "industrial", "warehouse"], "commercial"],
-  [["land", "lot", "acres", "subdivision", "development", "transitional"], "land"],
-  [["residential", "home", "house", "condo", "townhome"], "residential"],
-  [["raza", "khan", "broker", "agent", "who", "about"], "team"],
-  [["credential", "certification", "license", "designation", "qualified", "ccim", "rli", "rene", "psa"], "credentials"],
-  [["market", "trend", "outlook", "forecast", "dfw", "dallas", "fort worth"], "market"],
-  [["invest", "portfolio", "roi", "cap rate", "return", "rental"], "investment"],
-  [["lease", "leasing", "com lease", "tenant", "landlord"], "commercial"],
-  [["buy", "buying", "purchase", "first home", "how to buy"], "buying"],
-  [["sell", "selling", "list my home", "how to sell"], "selling"],
-  [["start", "begin", "process", "how does it work", "next step"], "getting-started"],
-  [["calculator", "tool", "mortgage", "afford", "rent vs"], "tools"],
-  [["contact", "reach", "phone", "email", "address", "schedule", "consult", "message"], "contact"],
+  [["service", "offer service", "what do you do", "help with", "asset class"], "services"],
+  [["commercial", "office", "retail", "industrial", "warehouse", "lease"], "commercial"],
+  [["land", "acres", "subdivision", "development", "transitional", "parcel"], "land"],
+  [["residential", "home", "house", "condo", "townhome", "first time", "first-time"], "residential"],
+  [["invest", "portfolio", "cap rate", "rental", "1031"], "investment"],
+  [["team", "raza", "khan", "arsalan", "broker", "who are you", "about you", "credential", "license", "designation"], "team"],
+  [["area", "serve", "cover", "location", "city", "cities", "county", "dfw", "dallas", "fort worth", "plano", "frisco"], "areas"],
+  [["process", "how does it work", "how do you work", "get started", "start", "next step", "steps"], "process"],
+  [["calculator", "tool", "mortgage calc", "afford", "rent vs"], "tools"],
+  [["book", "consult", "appointment", "schedule", "meeting"], "book"],
+  [["contact", "reach", "phone", "email", "address", "call"], "contact"],
 ];
 
-export function getResponse(input: string): ChatResponse {
+const FALLBACK: ChatResponse = {
+  text: `I can help with the team's services, the areas we cover, how the process works, and booking a consultation.\n\nPick a topic below, or ask something specific — "do you handle commercial leases?" or "which cities do you cover?" both work.`,
+  options: DEFAULT_OPTIONS,
+};
+
+// ─── Response builder ────────────────────────────────────────────────────────
+
+/**
+ * @param input          Raw visitor text.
+ * @param exchangeCount  How many messages the visitor has sent, including this
+ *                       one. Drives the lead-capture nudge (guardrail 4).
+ */
+export function getResponse(input: string, exchangeCount = 1): ChatResponse {
   const key = input.toLowerCase().trim();
 
-  if (KNOWLEDGE_BASE[key]) {
-    return KNOWLEDGE_BASE[key];
+  // ── Guardrail 1: never claim to be human ──────────────────────────────────
+  if (matchesAny(key, IDENTITY)) {
+    return {
+      text: `I'm Ask TKG, The Khan Group's AI concierge — not a person. I can cover services, coverage areas, and how the process works.\n\nFor anything about your own situation, you want the team. ${HANDOFF_PROMPT}`,
+      options: BOOK_OPTIONS,
+      handoff: true,
+      leadCapture: true,
+    };
   }
 
-  for (const [keywords, topicKey] of KEYWORD_MAP) {
-    if (keywords.some((kw) => key.includes(kw))) {
-      return KNOWLEDGE_BASE[topicKey];
+  // ── Guardrail 2: never collect sensitive detail ───────────────────────────
+  if (matchesAny(key, SENSITIVE)) {
+    return {
+      text: `Please don't send Social Security numbers, account numbers, or card details here — this chat isn't a secure channel for them, and I'm not able to take them.\n\nCall the team directly at **214-986-7461** and they'll set up a secure way to share anything sensitive.`,
+      options: [
+        { label: "Book a consultation", value: "book" },
+        { label: "Back to menu", value: "menu" },
+      ],
+      handoff: true,
+    };
+  }
+
+  // ── Guardrail 3: refuse + hand off on restricted topics ───────────────────
+  for (const { label, patterns } of RESTRICTED) {
+    if (matchesAny(key, patterns)) {
+      return {
+        text: `That's ${label}, and it depends on details I shouldn't guess at. ${HANDOFF_PROMPT}\n\nYou can also reach the team directly at **214-986-7461**.`,
+        options: BOOK_OPTIONS,
+        handoff: true,
+        leadCapture: true,
+      };
     }
   }
 
-  return {
-    text: `Thanks for your question! I can help you with information about Raza's services, credentials, the DFW market, the buying or selling process, and more.\n\nTry selecting one of the topics below, or ask about something specific like "commercial leasing" or "first time home buyer."`,
-    options: DEFAULT_OPTIONS,
-  };
+  // ── Knowledge base ────────────────────────────────────────────────────────
+  let response = KNOWLEDGE_BASE[key];
+
+  if (!response) {
+    for (const [keywords, topicKey] of KEYWORD_MAP) {
+      if (keywords.some((kw) => key.includes(kw))) {
+        response = KNOWLEDGE_BASE[topicKey];
+        break;
+      }
+    }
+  }
+
+  response = response ?? FALLBACK;
+
+  // ── Guardrail 4: lead capture after a few exchanges ───────────────────────
+  // Skipped when the reply already asks to book, so the nudge never doubles up.
+  if (exchangeCount >= 3 && !response.leadCapture) {
+    return {
+      ...response,
+      text: `${response.text}\n\n---\n\nWorth a conversation? The first one is a complimentary 30-minute consultation, no obligation. I can set it up, or take your name and number for the team.`,
+      options: [BOOK_OPTIONS[0], ...response.options.slice(0, 3)],
+      leadCapture: true,
+    };
+  }
+
+  return response;
 }
 
 export function getWelcomeOptions(): ChatOption[] {

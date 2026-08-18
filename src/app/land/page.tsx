@@ -5,9 +5,10 @@ import { Marquee } from "@/components/ui/Marquee";
 import { LAND_LISTINGS } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "Land Listings",
+  title: { absolute: "Land & Development in Dallas-Fort Worth | The Khan Group" },
   description:
-    "Raw land, transitional land, and subdivision-ready parcels across Dallas-Fort Worth. Raza Khan — Realtors Land Institute (RLI) credentials.",
+    "Raw land, transitional parcels, and subdivision-ready sites across North Texas, backed by REALTORS Land Institute credentials for site analysis.",
+  alternates: { canonical: "/land" },
 };
 
 export default function LandPage() {
@@ -28,7 +29,7 @@ export default function LandPage() {
 
       <ListingsGrid
         listings={LAND_LISTINGS}
-        emptyNote="Land inventory varies and moves fast off-market. Contact Raza directly for current parcels — 214-986-7461."
+        emptyNote="Land inventory varies and moves fast off-market. Contact the team directly for current parcels — 214-986-7461."
       />
     </>
   );

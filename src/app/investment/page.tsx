@@ -8,9 +8,10 @@ import { CTASection } from "@/components/home/CTASection";
 import { INVESTMENT_OFFERINGS, INVESTMENT_PROCESS, INVESTMENT_PAST_WORK } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: "Investment",
+  title: { absolute: "Real Estate Investment Advisory, DFW | The Khan Group" },
   description:
-    "Investment advisory for residential and commercial portfolios across Dallas-Fort Worth, from Raza Khan, Licensed Texas Real Estate Broker.",
+    "Rental portfolios, commercial holdings, and 1031 exchange coordination across Dallas-Fort Worth, with cap rate and cash flow modeling done up front.",
+  alternates: { canonical: "/investment" },
 };
 
 export default function InvestmentPage() {

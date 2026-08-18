@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khan Group Launch Handover</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+
+<style>
+  :root {
+    --ground: #F4F7F9;
+    --surface: #FFFFFF;
+    --ink: #0C1E2E;
+    --ink-soft: #4C6577;
+    --ink-faint: #7590A2;
+    --line: #D6E2EA;
+    --line-soft: #E7EEF3;
+    --accent: #9C7420;
+    --accent-ink: #0C1E2E;
+    --accent-wash: #F6EEDC;
+    --good: #2C6A50;
+    --good-wash: #E4F0EA;
+    --radius: 10px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #0B1A26;
+      --surface: #102735;
+      --ink: #E9F2F8;
+      --ink-soft: #9DBACD;
+      --ink-faint: #6E8EA3;
+      --line: #1E3B4E;
+      --line-soft: #17303F;
+      --accent: #DDB158;
+      --accent-ink: #0B1A26;
+      --accent-wash: #23200F;
+      --good: #85C6A6;
+      --good-wash: #122E26;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground: #0B1A26;
+    --surface: #102735;
+    --ink: #E9F2F8;
+    --ink-soft: #9DBACD;
+    --ink-faint: #6E8EA3;
+    --line: #1E3B4E;
+    --line-soft: #17303F;
+    --accent: #DDB158;
+    --accent-ink: #0B1A26;
+    --accent-wash: #23200F;
+    --good: #85C6A6;
+    --good-wash: #122E26;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 47rem;
+    margin: 0 auto;
+    padding: clamp(2.5rem, 6vw, 5rem) clamp(1.15rem, 4vw, 2rem) 5rem;
+  }
+
+  .eyebrow {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 1rem;
+  }
+
+  h1 {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-weight: 600;
+    font-size: clamp(2.3rem, 6vw, 3.4rem);
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    margin: 0 0 1.15rem;
+  }
+
+  .lede {
+    font-size: 1.06rem;
+    color: var(--ink-soft);
+    max-width: 40ch;
+    margin: 0 0 1.75rem;
+  }
+
+  .numnote {
+    font-size: 0.86rem;
+    color: var(--ink-faint);
+    margin: 0 0 1.1rem;
+    max-width: 44ch;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    padding: 1rem 1.15rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-size: 0.87rem;
+    color: var(--ink-soft);
+  }
+  .meta b { color: var(--ink); font-weight: 600; }
+
+  .group { margin-top: 3.25rem; }
+
+  .group-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.85rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 1.5rem;
+  }
+  .group-head h2 {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-weight: 600;
+    font-size: 1.7rem;
+    letter-spacing: -0.005em;
+    margin: 0;
+  }
+  .group-head .count {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.78rem;
+    color: var(--ink-faint);
+    margin-left: auto;
+    white-space: nowrap;
+  }
+  .group-note {
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+    margin: -0.85rem 0 1.5rem;
+  }
+
+  .items { display: flex; flex-direction: column; gap: 1rem; }
+
+  .item {
+    display: grid;
+    grid-template-columns: 2.4rem 1fr;
+    gap: 0 1rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.35rem;
+  }
+
+  .num {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--accent);
+    background: var(--accent-wash);
+    border-radius: 6px;
+    height: 1.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .item h3 {
+    font-size: 1.06rem;
+    font-weight: 600;
+    margin: 0.15rem 0 0.5rem;
+    letter-spacing: -0.005em;
+  }
+
+  .item p { margin: 0 0 0.6rem; }
+  .item p:last-child { margin-bottom: 0; }
+
+  .item .why {
+    font-size: 0.89rem;
+    color: var(--ink-soft);
+    padding-top: 0.6rem;
+    border-top: 1px dashed var(--line);
+  }
+
+  .item ul {
+    margin: 0 0 0.7rem;
+    padding-left: 1.1rem;
+  }
+  .item li { margin-bottom: 0.28rem; }
+
+  code {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.85em;
+    background: var(--line-soft);
+    padding: 0.12em 0.4em;
+    border-radius: 4px;
+    word-break: break-word;
+  }
+
+  .cities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    list-style: none;
+  }
+  .cities li {
+    font-size: 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 100px;
+    padding: 0.2rem 0.7rem;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+
+  .done-panel {
+    margin-top: 3.25rem;
+    background: var(--good-wash);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--good);
+    border-radius: var(--radius);
+    padding: 1.4rem 1.5rem;
+  }
+  .done-panel h2 {
+    font-family: "IBM Plex Sans", sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--good);
+    margin: 0 0 0.8rem;
+  }
+  .done-panel ul { margin: 0; padding-left: 1.1rem; font-size: 0.93rem; color: var(--ink-soft); }
+  .done-panel li { margin-bottom: 0.35rem; }
+  .done-panel li:last-child { margin-bottom: 0; }
+
+  footer {
+    margin-top: 3.25rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.89rem;
+    color: var(--ink-faint);
+  }
+
+  a { color: var(--accent); }
+  a:focus-visible, li:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  @media (max-width: 30rem) {
+    .item { grid-template-columns: 1fr; gap: 0.6rem; }
+    .num { width: 2.4rem; }
+  }
+</style>
+
+
+<style>
+  @page { size: A4; margin: 14mm 15mm; }
+  @media print {
+    :root {
+      --ground: #FFFFFF; --surface: #FFFFFF;
+      --ink: #0C1E2E; --ink-soft: #3E5768; --ink-faint: #5F7A8C;
+      --line: #C8D6E0; --line-soft: #EDF2F6;
+      --accent: #8A6516; --accent-wash: #F6EEDC;
+      --good: #245A43; --good-wash: #EFF6F2;
+    }
+    body { background: #FFFFFF; }
+    .wrap { padding: 0; max-width: none; }
+    /* Keep individual cards whole, but let a group flow across pages —
+       holding a whole 4-card group together strands most of a page. */
+    .item, .done-panel { break-inside: avoid; page-break-inside: avoid; }
+    .group-head { break-after: avoid; page-break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">The Khan Group &middot; Website</p>
+  <h1>What we need from you</h1>
+  <p class="lede">
+    The site is built. These are the last pieces only you can supply &mdash; nine
+    items, grouped by how much work each one is.
+  </p>
+
+  <p class="numnote">The numbers match the list at the back of your review
+  document, so they jump around a little once they&rsquo;re grouped this way.</p>
+
+  <div class="meta">
+    <span><b>4</b> you already have</span>
+    <span><b>4</b> need gathering</span>
+    <span><b>1</b> just needs a read</span>
+  </div>
+
+  <section class="group">
+    <div class="group-head">
+      <h2>Already in your hands</h2>
+      <span class="count">4 items</span>
+    </div>
+    <p class="group-note">These exist already &mdash; it&rsquo;s a matter of finding and forwarding them.</p>
+
+    <div class="items">
+
+      <article class="item">
+        <span class="num">01</span>
+        <div>
+          <h3>The final logo</h3>
+          <p>The logo file, ideally as an <b>SVG</b>. A high-resolution PNG with a
+          transparent background is fine too. If there&rsquo;s a light version and a
+          dark version, send both.</p>
+          <p class="why">Until it arrives the site shows your name set in plain type
+          where the logo goes.</p>
+        </div>
+      </article>
+
+      <article class="item">
+        <span class="num">02</span>
+        <div>
+          <h3>Your IABS form from JPAR</h3>
+          <p>The completed <b>Information About Brokerage Services</b> PDF that JPAR
+          issues to every agent. Download it from the JPAR portal, or ask the
+          broker admin, and send it exactly as it comes &mdash; no editing needed.</p>
+          <p class="why">Texas law requires this linked on the site, so it can&rsquo;t go
+          live without it. We already have your name, licence #0705251, JPAR, the
+          Plano office and your numbers in the site &mdash; but the form also carries
+          JPAR&rsquo;s firm licence and designated broker, which only JPAR can issue.</p>
+        </div>
+      </article>
+
+      <article class="item">
+        <span class="num">03</span>
+        <div>
+          <h3>The domain, and access to it</h3>
+          <p>The web address you want (for example <code>thekhangroup.com</code>),
+          plus the login for wherever you bought it &mdash; GoDaddy, Namecheap,
+          Google Domains, whoever.</p>
+          <p class="why">Needed to put the site on your own address and to register
+          it with Google.</p>
+        </div>
+      </article>
+
+      <article class="item">
+        <span class="num">05</span>
+        <div>
+          <h3>Links to your review profiles</h3>
+          <p>The public web address for each:</p>
+          <ul>
+            <li>Google Business profile</li>
+            <li>Zillow profile</li>
+            <li>Realtor.com profile</li>
+          </ul>
+          <p class="why">Reviews are pulled live from those pages rather than
+          retyped onto the site, so each one keeps the platform&rsquo;s own badge on it.
+          That badge is what proves the review is real.</p>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="group">
+    <div class="group-head">
+      <h2>Needs a little gathering</h2>
+      <span class="count">4 items</span>
+    </div>
+    <p class="group-note">Each of these has a section already built and waiting for it.</p>
+
+    <div class="items">
+
+      <article class="item">
+        <span class="num">04</span>
+        <div>
+          <h3>Four to six closed deals</h3>
+          <p>For each deal:</p>
+          <ul>
+            <li>City</li>
+            <li>Type &mdash; residential, commercial, land, or investment</li>
+            <li>One line on the result, e.g. &ldquo;Closed in 21 days&rdquo;</li>
+            <li>A photo, if you have one you can use</li>
+          </ul>
+          <p>A spread across different types tells the story best. Real outcomes
+          only &mdash; nothing gets rounded up or dressed up.</p>
+          <p class="why">Saying you handle every asset class is a claim. Showing
+          closed deals in each one is proof, and it&rsquo;s the kind of thing Google
+          now rewards.</p>
+        </div>
+      </article>
+
+      <article class="item">
+        <span class="num">06</span>
+        <div>
+          <h3>Confirm the list of cities</h3>
+          <p>Tell us what to add or remove:</p>
+          <ul class="cities">
+            <li>Plano</li><li>Frisco</li><li>Prosper</li><li>Allen</li>
+            <li>McKinney</li><li>Celina</li><li>The Colony</li><li>Little Elm</li>
+            <li>Wylie</li><li>Fairview</li><li>Lucas</li><li>Dallas</li>
+            <li>Fort Worth</li><li>Southlake</li>
+          </ul>
+          <p class="why">Search engines can&rsquo;t read a map, but they do read city
+          names as text. This list is how people searching in each town find you,
+          so it&rsquo;s worth getting right.</p>
+        </div>
+      </article>
+
+      <article class="item">
+        <span class="num">07</span>
+        <div>
+          <h3>What each of you specialises in</h3>
+          <p>For you <em>and</em> for Arsalan, separately:</p>
+          <ul>
+            <li><b>Main specialties</b> &mdash; three to five each</li>
+            <li><b>Anything else you handle</b> &mdash; the wider list</li>
+          </ul>
+          <p class="why">These become two labelled lists on each of your bio cards.
+          There are sensible placeholders in there now, but they&rsquo;re our guesses,
+          not your words.</p>
+        </div>
+      </article>
+
+      <article class="item">
+        <span class="num">08</span>
+        <div>
+          <h3>Arsalan&rsquo;s details</h3>
+          <ul>
+            <li>His job title</li>
+            <li>His licence number</li>
+            <li>A headshot</li>
+            <li>Three to five sentences about him &mdash; background and what he handles</li>
+          </ul>
+          <p class="why">His card is already on the About page. Right now it shows
+          his initials instead of a photo, and the licence line is blank &mdash; we
+          left it empty rather than guess at a number.</p>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="group">
+    <div class="group-head">
+      <h2>Just needs a read</h2>
+      <span class="count">1 item</span>
+    </div>
+
+    <div class="items">
+      <article class="item">
+        <span class="num">09</span>
+        <div>
+          <h3>Sign off on two pieces of copy</h3>
+          <ul>
+            <li>The <b>eight FAQ answers</b> on the home page</li>
+            <li>The <b>opening paragraph</b> on the About page</li>
+          </ul>
+          <p>Both are already written and on the site. Read them and tell us
+          anything that&rsquo;s wrong or that you&rsquo;d word differently.</p>
+          <p class="why">These are the answers customers see, and the FAQ is also
+          what AI search tools quote when someone asks about you. Worth being in
+          your voice.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <div class="done-panel">
+    <h2>Already handled &mdash; nothing needed from you</h2>
+    <ul>
+      <li>The old brand name is gone from every page.</li>
+      <li>The garbled buttons are fixed &mdash; they read cleanly to screen readers now.</li>
+      <li>Both required TREC links sit in the footer of every page.</li>
+      <li>The home page headline, page titles, and FAQ are all in and set up for search.</li>
+      <li>Ask TKG is live on every page, and it hands pricing, offer, and contract
+      questions straight to you rather than answering them.</li>
+      <li>The About page is rebuilt around the team, with bio cards for both of you.</li>
+      <li>The site is hidden from Google until launch day, on purpose.</li>
+    </ul>
+  </div>
+
+  <footer>
+    Send everything to Hima in one go if that&rsquo;s easiest &mdash; large files by
+    Drive or WeTransfer. Anything you&rsquo;re unsure about, send it anyway and
+    we&rsquo;ll sort it out.
+  </footer>
+
+</div>
+
+</body>
+</html>

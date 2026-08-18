@@ -88,7 +88,7 @@ export function ListingsGrid({ listings, emptyNote }: ListingsGridProps) {
             View All on JPAR
           </Button>
           <Button variant="primary" href="/contact">
-            Message Raza
+            Book a Consultation
           </Button>
         </ScrollFadeIn>
       </Container>

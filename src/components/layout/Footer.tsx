@@ -6,9 +6,7 @@ import { useGSAP } from "@gsap/react";
 import { gsap } from "@/lib/gsap-init";
 import { Container } from "@/components/ui/Container";
 import { MagneticElement } from "@/components/ui/MagneticElement";
-import { SITE, NAV_LINKS_FLAT, SERVICES, AGENT } from "@/lib/constants";
-
-const serviceLinks = SERVICES.slice(0, 4).map((s) => s.title);
+import { SITE, NAV_LINKS_FLAT, SERVICES, AGENT, TREC_LINKS } from "@/lib/constants";
 
 export function Footer() {
   const footerRef = useRef<HTMLElement>(null);
@@ -120,9 +118,9 @@ export function Footer() {
           </div>
 
           <div data-footer-col>
-            <h4 className="mb-4 font-bebas text-sm uppercase tracking-[0.2em] text-mercury">
+            <h2 className="mb-4 font-bebas text-sm uppercase tracking-[0.2em] text-mercury">
               Navigation
-            </h4>
+            </h2>
             <ul className="space-y-3">
               {NAV_LINKS_FLAT.map((link) => (
                 <li key={link.href}>
@@ -136,26 +134,46 @@ export function Footer() {
                   </MagneticElement>
                 </li>
               ))}
+              {/*
+                Ask TKG was pulled from the top nav in task 4.2 — it lives on the
+                persistent launcher now. This keeps a crawlable link to the
+                full-page version.
+              */}
+              <li>
+                <MagneticElement strength={0.15} radius={60}>
+                  <Link
+                    href="/chat"
+                    className="relative font-body text-sm text-platinum/60 transition-colors duration-300 hover:text-white after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-gold after:transition-[width] after:duration-300 hover:after:w-full"
+                  >
+                    Ask TKG
+                  </Link>
+                </MagneticElement>
+              </li>
             </ul>
           </div>
 
           <div data-footer-col>
-            <h4 className="mb-4 font-bebas text-sm uppercase tracking-[0.2em] text-mercury">
+            <h2 className="mb-4 font-bebas text-sm uppercase tracking-[0.2em] text-mercury">
               Services
-            </h4>
+            </h2>
             <ul className="space-y-3">
-              {serviceLinks.map((service) => (
-                <li key={service}>
-                  <span className="font-body text-sm text-platinum/60">{service}</span>
+              {SERVICES.map((service) => (
+                <li key={service.href}>
+                  <Link
+                    href={service.href}
+                    className="relative font-body text-sm text-platinum/60 transition-colors duration-300 hover:text-white after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-gold after:transition-[width] after:duration-300 hover:after:w-full"
+                  >
+                    {service.title}
+                  </Link>
                 </li>
               ))}
             </ul>
           </div>
 
           <div data-footer-col>
-            <h4 className="mb-4 font-bebas text-sm uppercase tracking-[0.2em] text-mercury">
+            <h2 className="mb-4 font-bebas text-sm uppercase tracking-[0.2em] text-mercury">
               Contact
-            </h4>
+            </h2>
             <ul className="space-y-3 font-body text-sm text-platinum/60">
               <li>{SITE.address}</li>
               <li>
@@ -174,7 +192,7 @@ export function Footer() {
                   {SITE.email}
                 </a>
               </li>
-              <li className="pt-1 font-body text-xs text-platinum/30">
+              <li className="pt-1 font-body text-sm text-platinum/70">
                 License #{SITE.license}
               </li>
             </ul>
@@ -182,7 +200,29 @@ export function Footer() {
         </div>
 
         <div ref={borderRef} className="mt-16 origin-center border-t border-mercury/20 pt-8 text-center">
-          <p data-footer-copyright className="font-body text-xs text-platinum/40">
+          {/*
+            TREC §531.20 requires both of these on the homepage of a broker or
+            team website: readily noticeable, and at least 10-point font. They
+            sit here, above the license line, so they render on every page.
+            text-sm is 14px ≈ 10.5pt — do not shrink it, and do not dim the
+            colour to match the copyright line below.
+          */}
+          <ul className="mb-6 flex flex-col items-center gap-2 sm:flex-row sm:justify-center sm:gap-6">
+            {TREC_LINKS.map((link) => (
+              <li key={link.href}>
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-body text-sm text-platinum underline decoration-mercury/40 underline-offset-4 transition-colors duration-300 hover:text-white hover:decoration-white"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <p data-footer-copyright className="font-body text-xs text-platinum/60">
             &copy; {new Date().getFullYear()} {SITE.name} | {SITE.brokerage}.
             All rights reserved. Licensed Texas Real Estate Broker #{SITE.license}.
             Data deemed reliable but not guaranteed.
